@@ -692,11 +692,3 @@ textarea:focus-visible {
   .section { padding: 1.5rem 0; }
   .card, .question-card { box-shadow: none; border-color: #bbb; break-inside: avoid; }
 }
-
-.brand-mark img {
-  width: 42px;
-  height: 42px;
-  object-fit: contain;
-}
-.site-footer .brand-mark img { width: 36px; height: 36px; }
-
