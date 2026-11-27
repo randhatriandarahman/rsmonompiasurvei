@@ -1,12 +1,19 @@
-/* ============================================================
-   Kuisioner Kepuasan — RS Monompia Kotamobagu
-   Fitur: rating bintang, progres, validasi, ringkasan hasil,
-   paralaks gulir, animasi reveal, dan penyimpanan lokal.
-   ============================================================ */
+/* =========================================
+   DATA LAYANAN
+   ========================================= */
+const SERVICES = [
+  { id: "igd",         nama: "Instalasi Gawat Darurat (IGD)" },
+  { id: "rajal",       nama: "Rawat Jalan" },
+  { id: "ranap",       nama: "Rawat Inap" },
+  { id: "pendaftaran", nama: "Pendaftaran & Administrasi" },
+  { id: "laboratorium",nama: "Laboratorium" },
+  { id: "farmasi",     nama: "Farmasi" },
+  { id: "radiologi",   nama: "Radiologi" }
+];
 
-"use strict";
-
-/* ---------- Data pertanyaan ---------- */
+/* =========================================
+   15 PERTANYAAN (rating 1-5)
+   ========================================= */
 const QUESTIONS = [
   "Apakah petugas memberikan pelayanan dengan ramah dan sopan?",
   "Apakah petugas memberikan informasi dengan jelas?",
@@ -14,7 +21,7 @@ const QUESTIONS = [
   "Apakah Anda merasa pelayanan diberikan dengan cepat?",
   "Apakah dokter memberikan penjelasan yang mudah dipahami?",
   "Apakah perawat memberikan pelayanan dengan baik dan ramah?",
-  "Apakah petugas cepat merespons kebutuhan Anda?",
+  "Apakah petugas cepat merespon kebutuhan Anda?",
   "Apakah Anda merasa aman dan nyaman selama mendapatkan pelayanan?",
   "Apakah kebersihan rumah sakit sudah baik?",
   "Apakah fasilitas rumah sakit memadai?",
@@ -25,286 +32,245 @@ const QUESTIONS = [
   "Apakah Anda bersedia merekomendasikan rumah sakit ini kepada keluarga/kerabat?"
 ];
 
-const RATING_LABELS = [
-  "",
-  "1 — Sangat Tidak Puas",
-  "2 — Kurang Puas",
-  "3 — Cukup Puas",
-  "4 — Puas",
-  "5 — Sangat Puas"
-];
-
-const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.94 6.32 6.92.62-5.23 4.57 1.55 6.84L12 17.68l-6.18 3.27 1.55-6.84L2.14 9.54l6.92-.62L12 2.6z"/></svg>';
-
-/* ---------- State ---------- */
-const state = {
-  answers: {} // key: "q1".."q15", value: 1..5
+/* =========================================
+   KONFIGURASI GOOGLE FORM (tanpa Apps Script)
+   Cara: buat Google Form, lalu klik titik tiga > "Dapatkan link yang sudah diisi".
+   Isi semua jawaban dummy, salin link, dan ambil nilai "entry.xxxx" tiap pertanyaan.
+   Ganti URL dan ID entry di bawah ini.
+   ========================================= */
+const CONFIG = {
+  formUrl: "https://docs.google.com/forms/d/e/GANTI_ID_FORM/formResponse",
+  entries: {
+    layanan: "entry.LAYANAN",
+    q: [
+      "entry.Q1", "entry.Q2", "entry.Q3", "entry.Q4", "entry.Q5",
+      "entry.Q6", "entry.Q7", "entry.Q8", "entry.Q9", "entry.Q10",
+      "entry.Q11", "entry.Q12", "entry.Q13", "entry.Q14", "entry.Q15"
+    ],
+    saran: "entry.SARAN"
+  }
 };
 
-/* ---------- Elemen DOM ---------- */
-const listEl = document.getElementById("questionList");
-const formEl = document.getElementById("surveyForm");
-const progressFill = document.getElementById("progressFill");
-const progressText = document.getElementById("progressText");
-const progressPct = document.getElementById("progressPct");
-const formError = document.getElementById("formError");
-const resultCard = document.getElementById("resultCard");
+const isFormConfigured = !CONFIG.formUrl.includes("GANTI_ID_FORM");
 
-/* ============================================================
-   Render daftar pertanyaan (15 bintang + 1 textarea)
-   ============================================================ */
-function renderQuestions() {
-  QUESTIONS.forEach((text, idx) => {
-    const q = idx + 1;
-    const card = document.createElement("article");
-    card.className = "question-card reveal";
-    card.dataset.qid = "q" + q;
-    card.innerHTML = `
-      <div class="q-badge" aria-hidden="true">${q}</div>
-      <div class="q-body">
-        <p class="q-text">${q}. ${text}</p>
-        <div class="stars" role="radiogroup" aria-label="Penilaian bintang untuk pertanyaan ${q}">
-          ${[1, 2, 3, 4, 5].map(v => `
-            <button type="button" class="star-btn" role="radio"
-              data-q="q${q}" data-v="${v}" aria-checked="false"
-              aria-label="Bintang ${v}, ${RATING_LABELS[v].split(" — ")[1]}">
-              ${STAR_SVG}
-            </button>`).join("")}
-        </div>
-        <p class="rating-label" data-label="q${q}">Belum dinilai</p>
-      </div>`;
-    listEl.appendChild(card);
-  });
+/* =========================================
+   HELPER
+   ========================================= */
+const $ = (selector) => document.querySelector(selector);
 
-  /* Pertanyaan 16: saran dan masukan */
-  const saranCard = document.createElement("article");
-  saranCard.className = "question-card suggestion-card reveal";
-  saranCard.dataset.qid = "q16";
-  saranCard.innerHTML = `
-    <div class="q-badge" aria-hidden="true">16</div>
-    <div class="q-body">
-      <p class="q-text">16. Saran dan masukan Anda untuk Rumah Sakit Monompia</p>
-      <label class="field">
-        <span>Tuliskan saran, harapan, atau kritik yang membangun</span>
-        <textarea id="suggestionText" maxlength="600"
-          placeholder="Contoh: Pelayanan poliklinik sudah ramah, hanya saja waktu tunggu masih bisa dipercepat…"></textarea>
-      </label>
-      <p class="char-count"><span id="charCount">0</span>/600 karakter</p>
-    </div>`;
-  listEl.appendChild(saranCard);
+/* =========================================
+   ISI DROPDOWN LAYANAN
+   ========================================= */
+function buildServiceSelect() {
+  const select = $("#layanan");
+  select.innerHTML =
+    '<option value="">-- Pilih layanan --</option>' +
+    SERVICES.map(s => `<option value="${s.id}">${s.nama}</option>`).join("");
 
-  /* Event: klik bintang */
-  listEl.querySelectorAll(".star-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const q = btn.dataset.q;
-      const v = Number(btn.dataset.v);
-      state.answers[q] = v;
-      paintStars(q, v);
-      updateProgress();
-    });
-  });
-
-  /* Event: teks saran + counter */
-  const ta = document.getElementById("suggestionText");
-  ta.addEventListener("input", () => {
-    document.getElementById("charCount").textContent = ta.value.length;
-  });
-}
-
-/* ---------- Gambar bintang terpilih ---------- */
-function paintStars(q, value) {
-  const card = listEl.querySelector(`[data-qid="${q}"]`);
-  card.querySelectorAll(".star-btn").forEach(btn => {
-    const on = Number(btn.dataset.v) <= value;
-    btn.classList.toggle("on", on);
-    btn.setAttribute("aria-checked", on && Number(btn.dataset.v) === value ? "true" : "false");
-  });
-  const label = card.querySelector(".rating-label");
-  label.textContent = RATING_LABELS[value];
-  label.classList.add("chosen");
-  card.classList.add("answered");
-}
-
-/* ---------- Progres pengisian ---------- */
-function updateProgress() {
-  const count = QUESTIONS.filter((_, i) => state.answers["q" + (i + 1)]).length;
-  const pct = Math.round((count / QUESTIONS.length) * 100);
-  progressFill.style.width = pct + "%";
-  progressPct.textContent = pct + "%";
-  progressText.textContent = `${count} dari ${QUESTIONS.length} pertanyaan terjawab`;
-  return count;
-}
-
-/* ============================================================
-   Validasi & kirim
-   ============================================================ */
-formEl.addEventListener("submit", (e) => {
-  e.preventDefault();
-  formError.hidden = true;
-
-  const missing = [];
-  QUESTIONS.forEach((_, i) => {
-    if (!state.answers["q" + (i + 1)]) missing.push(i + 1);
-  });
-
-  if (missing.length) {
-    formError.textContent =
-      `Masih ada ${missing.length} pertanyaan belum diberi bintang: nomor ${missing.join(", ")}. Silakan lengkapi terlebih dahulu.`;
-    formError.hidden = false;
-    const firstCard = listEl.querySelector(`[data-qid="q${missing[0]}"]`);
-    firstCard.scrollIntoView({ behavior: "smooth", block: "center" });
-    return;
+  // Jika datang dari QR (?layanan=igd), layanan otomatis terpilih
+  const preset = new URLSearchParams(window.location.search).get("layanan");
+  if (preset && SERVICES.some(s => s.id === preset)) {
+    select.value = preset;
   }
-
-  submitSurvey();
-});
-
-function getLevel(avg) {
-  if (avg >= 4.5) return "Sangat Puas";
-  if (avg >= 3.5) return "Puas";
-  if (avg >= 2.5) return "Cukup Puas";
-  if (avg >= 1.5) return "Kurang Puas";
-  return "Sangat Tidak Puas";
 }
 
-function submitSurvey() {
-  const values = QUESTIONS.map((_, i) => state.answers["q" + (i + 1)]);
-  const avg = values.reduce((a, b) => a + b, 0) / values.length;
+/* =========================================
+   ISI 15 PERTANYAAN BINTANG
+   ========================================= */
+function buildQuestions() {
+  $("#questions").innerHTML = QUESTIONS.map((q, i) => {
+    const n = i + 1;
+    const stars = [1, 2, 3, 4, 5].map(v => `
+      <input type="radio" id="q${n}_${v}" name="q${n}" value="${v}">
+      <label for="q${n}_${v}" aria-label="${v} bintang">★<small>${v}</small></label>
+    `).join("");
 
-  /* Data identitas (opsional) */
-  const f = document.getElementById("identityForm");
-  const identity = {
-    nama: f.nama.value.trim(),
-    umur: f.umur.value.trim(),
-    jk: f.jk.value,
-    layanan: f.layanan.value,
-    tanggal: f.tanggal.value
-  };
-  const saran = document.getElementById("suggestionText").value.trim();
-  const now = new Date();
+    return `
+      <fieldset class="q" data-q="${n}">
+        <legend>${n}. ${q}</legend>
+        <div class="stars">${stars}</div>
+      </fieldset>`;
+  }).join("");
 
-  /* Simpan ke penyimpanan lokal perangkat */
-  try {
-    const log = JSON.parse(localStorage.getItem("rsm_kuesioner_responses") || "[]");
-    log.push({
-      waktu: now.toISOString(),
-      rataRata: Number(avg.toFixed(2)),
-      level: getLevel(avg),
-      jawaban: { ...state.answers },
-      saran,
-      identitas: identity
+  // Warnai bintang sampai nilai yang dipilih
+  $("#questions").addEventListener("change", (e) => {
+    if (e.target.type !== "radio") return;
+    const fieldset = e.target.closest("fieldset");
+    const value = Number(e.target.value);
+    fieldset.querySelectorAll("label").forEach((label, idx) => {
+      label.classList.toggle("on", idx < value);
     });
-    localStorage.setItem("rsm_kuesioner_responses", JSON.stringify(log));
-  } catch (err) { /* penyimpanan lokal tidak tersedia; lanjut menampilkan hasil */ }
-
-  renderResult(avg, identity, saran, now);
-  resultCard.hidden = false;
-  resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function renderResult(avg, identity, saran, now) {
-  document.getElementById("avgScore").textContent = avg.toFixed(1);
-  document.getElementById("resultLevel").textContent =
-    `Tingkat Kepuasan: ${getLevel(avg)}`;
-
-  /* Bintang hasil */
-  const starWrap = document.getElementById("resultStars");
-  starWrap.innerHTML = "";
-  const full = Math.round(avg);
-  for (let i = 1; i <= 5; i++) {
-    const span = document.createElement("span");
-    span.innerHTML = STAR_SVG;
-    if (i > full) span.classList.add("off");
-    starWrap.appendChild(span);
-  }
-
-  /* Rincian */
-  const detail = document.getElementById("resultDetail");
-  const rows = [
-    ["Tanggal Pengisian", now.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })],
-    ["Responden", identity.nama || "Tidak diisi (anonim)"]
-  ];
-  if (identity.layanan) rows.push(["Jenis Pelayanan", identity.layanan]);
-  if (identity.umur) rows.push(["Umur", `${identity.umur} tahun`]);
-  rows.push(["Pertanyaan Terjawab", `${QUESTIONS.length} dari ${QUESTIONS.length}`]);
-  if (saran) rows.push(["Saran & Masukan", saran.length > 90 ? saran.slice(0, 90) + "…" : saran]);
-
-  detail.innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
-}
-
-/* ---------- Tombol reset & cetak ---------- */
-document.getElementById("resetBtn").addEventListener("click", () => {
-  state.answers = {};
-  document.getElementById("identityForm").reset();
-  document.getElementById("suggestionText").value = "";
-  document.getElementById("charCount").textContent = "0";
-
-  listEl.querySelectorAll(".question-card").forEach(card => {
-    card.classList.remove("answered");
-    card.querySelectorAll(".star-btn").forEach(b => {
-      b.classList.remove("on");
-      b.setAttribute("aria-checked", "false");
-    });
-    const label = card.querySelector(".rating-label");
-    if (label) { label.textContent = "Belum dinilai"; label.classList.remove("chosen"); }
-  });
-
-  updateProgress();
-  formError.hidden = true;
-  resultCard.hidden = true;
-  document.getElementById("kuisioner").scrollIntoView({ behavior: "smooth", block: "start" });
-});
-
-document.getElementById("printBtn").addEventListener("click", () => window.print());
-
-/* ============================================================
-   Paralaks gulir (requestAnimationFrame)
-   ============================================================ */
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const layers = document.querySelectorAll("[data-parallax]");
-
-function applyParallax() {
-  const y = window.scrollY;
-  layers.forEach(layer => {
-    const speed = Number(layer.dataset.parallax);
-    layer.style.transform = `translate3d(0, ${y * speed}px, 0)`;
+    fieldset.classList.remove("invalid");
   });
 }
 
-if (!reducedMotion) {
+/* =========================================
+   QR CODE PER LAYANAN
+   ========================================= */
+function buildServiceCards() {
+  const grid = $("#serviceGrid");
+  const baseUrl = window.location.href.split("?")[0].split("#")[0];
+
+  grid.innerHTML = SERVICES.map(s => `
+    <div class="service-card">
+      <h3>${s.nama}</h3>
+      <div class="qr-box" id="qr-${s.id}"></div>
+      <a class="dl" href="#survei" data-layanan="${s.id}">Isi survei layanan ini</a>
+    </div>
+  `).join("");
+
+  SERVICES.forEach(s => {
+    const container = document.getElementById("qr-" + s.id);
+    const url = `${baseUrl}?layanan=${s.id}`;
+
+    if (typeof QRCode === "undefined") {
+      container.textContent = url; // fallback jika library QR gagal dimuat
+      return;
+    }
+
+    new QRCode(container, {
+      text: url,
+      width: 150,
+      height: 150,
+      colorDark: "#1f3a4d",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  });
+
+  // Klik "Isi survei layanan ini" otomatis memilih layanan di form
+  grid.addEventListener("click", (e) => {
+    const link = e.target.closest("[data-layanan]");
+    if (link) {
+      $("#layanan").value = link.dataset.layanan;
+    }
+  });
+}
+
+/* =========================================
+   PARALLAX (ringan, aman di mobile)
+   ========================================= */
+function initParallax() {
+  const layers = document.querySelectorAll("[data-speed]");
+  if (!layers.length) return;
+
   let ticking = false;
+  const update = () => {
+    const y = window.scrollY;
+    layers.forEach(layer => {
+      const speed = parseFloat(layer.dataset.speed);
+      layer.style.transform = `translate3d(0, ${y * speed}px, 0)`;
+    });
+    ticking = false;
+  };
+
   window.addEventListener("scroll", () => {
     if (!ticking) {
+      window.requestAnimationFrame(update);
       ticking = true;
-      requestAnimationFrame(() => {
-        applyParallax();
-        ticking = false;
-      });
     }
   }, { passive: true });
-  applyParallax();
+
+  update();
 }
 
-/* ============================================================
-   Render legenda bintang di bagian petunjuk
-   ============================================================ */
-document.querySelectorAll(".scale-stars").forEach(el => {
-  const n = Number(el.dataset.stars);
-  el.innerHTML = Array.from({ length: n }, () => STAR_SVG).join("");
+/* =========================================
+   VALIDASI & KIRIM FORM
+   ========================================= */
+function validateForm() {
+  const layanan = $("#layanan").value;
+  if (!layanan) {
+    return { ok: false, message: "Silakan pilih layanan terlebih dahulu.", focus: $("#layanan") };
+  }
+
+  let firstMissing = null;
+  for (let n = 1; n <= 15; n++) {
+    const fieldset = document.querySelector(`fieldset[data-q="${n}"]`);
+    if (!fieldset.querySelector("input:checked")) {
+      fieldset.classList.add("invalid");
+      if (!firstMissing) firstMissing = fieldset;
+    }
+  }
+
+  if (firstMissing) {
+    return { ok: false, message: "Mohon isi semua penilaian bintang (pertanyaan 1-15).", focus: firstMissing };
+  }
+
+  return { ok: true };
+}
+
+function buildPayload() {
+  const data = new URLSearchParams();
+  data.append(CONFIG.entries.layanan, $("#layanan").value);
+
+  for (let n = 1; n <= 15; n++) {
+    const checked = document.querySelector(`input[name="q${n}"]:checked`);
+    data.append(CONFIG.entries.q[n - 1], checked.value);
+  }
+
+  data.append(CONFIG.entries.saran, $("#saran").value.trim());
+  return data;
+}
+
+function initForm() {
+  const form = $("#surveyForm");
+  const msg = $("#formMsg");
+  const btn = form.querySelector("button[type='submit']");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    msg.textContent = "";
+
+    const check = validateForm();
+    if (!check.ok) {
+      msg.textContent = check.message;
+      check.focus.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (check.focus.focus) check.focus.focus();
+      return;
+    }
+
+    const payload = buildPayload();
+    btn.disabled = true;
+    btn.textContent = "Mengirim...";
+
+    try {
+      if (isFormConfigured) {
+        // mode no-cors: Google Form menerima data meski respons tidak bisa dibaca browser
+        await fetch(CONFIG.formUrl, { method: "POST", mode: "no-cors", body: payload });
+      } else {
+        console.warn("Google Form belum dikonfigurasi. Data yang akan dikirim:", Object.fromEntries(payload));
+      }
+
+      form.classList.add("hidden");
+      $("#thanks").classList.remove("hidden");
+      $("#thanks").scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (err) {
+      msg.textContent = "Gagal mengirim. Periksa koneksi internet Anda lalu coba lagi.";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Kirim Survei";
+    }
+  });
+
+  $("#resetBtn").addEventListener("click", () => {
+    form.reset();
+    form.querySelectorAll("label.on").forEach(l => l.classList.remove("on"));
+    form.querySelectorAll("fieldset.invalid").forEach(f => f.classList.remove("invalid"));
+    msg.textContent = "";
+    $("#thanks").classList.add("hidden");
+    form.classList.remove("hidden");
+    $("#survei").scrollIntoView({ behavior: "smooth" });
+  });
+}
+
+/* =========================================
+   INISIALISASI
+   ========================================= */
+document.addEventListener("DOMContentLoaded", () => {
+  $("#year").textContent = new Date().getFullYear();
+  buildServiceSelect();
+  buildQuestions();
+  buildServiceCards();
+  initForm();
+  initParallax();
 });
-
-/* ---------- Prefill tanggal kunjungan = hari ini ---------- */
-(function prefillDate() {
-  const input = document.getElementById("tanggalKunjungan");
-  const today = new Date();
-  const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  input.value = iso;
-  input.max = iso;
-})();
-
-/* ---------- Tahun footer ---------- */
-document.getElementById("year").textContent = new Date().getFullYear();
-
-/* ---------- Inisialisasi ---------- */
-renderQuestions();
-updateProgress();
