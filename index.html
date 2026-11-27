@@ -2,319 +2,102 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kuisioner Kepuasan Pasien — RS Monompia Kotamobagu</title>
-  <meta name="description" content="Kuisioner kepuasan pelayanan Rumah Sakit Monompia Kotamobagu. Isi penilaian Anda terhadap pelayanan, fasilitas, dan kenyamanan selama berkunjung.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%232b68a3'/%3E%3Cpath d='M26 18h12v8h8v12h-8v8H26v-8h-8V26h8z' fill='%23c8a24a'/%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Survei kepuasan pelayanan RS Monompia Kotamobagu">
+  <title>Survei Kepuasan Pelayanan - RS Monompia Kotamobagu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- ================= Header ================= -->
-  <header class="site-header" id="beranda-atas">
-    <div class="container header-inner">
-      <a class="brand" href="#beranda" aria-label="Kembali ke beranda">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 48 48" width="38" height="38">
-            <circle cx="24" cy="24" r="22" fill="#2b68a3"/>
-            <path d="M19 12h10v7h7v10h-7v7H19v-7h-7V19h7z" fill="#e6c97e"/>
-          </svg>
-        </span>
-        <span class="brand-text">
-          <strong>RS Monompia</strong>
-          <small>Kotamobagu · Sulawesi Utara</small>
-        </span>
-      </a>
-      <nav class="site-nav" aria-label="Navigasi utama">
-        <a href="#beranda">Beranda</a>
-        <a href="#petunjuk">Petunjuk</a>
-        <a href="#kuisioner">Kuisioner</a>
-      </nav>
-      <a href="#kuisioner" class="btn btn-gold btn-small nav-cta">Mulai Isi</a>
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="brand">
+      <img src="logo-monompia.png" alt="Logo RS Monompia" onerror="this.style.display='none'">
+      <span>RS Monompia</span>
     </div>
+    <nav>
+      <a href="#qr">Layanan</a>
+      <a href="#survei">Survei</a>
+      <a href="#footer">Kontak</a>
+    </nav>
   </header>
 
-  <main>
-    <!-- ================= Hero / Paralaks ================= -->
-    <section class="hero" id="beranda">
-      <div class="parallax-layer" data-parallax="0.16" aria-hidden="true">
-        <span class="blob blob-blue"></span>
-      </div>
-      <div class="parallax-layer" data-parallax="-0.10" aria-hidden="true">
-        <span class="ring ring-gold"></span>
-      </div>
-      <div class="parallax-layer" data-parallax="0.22" aria-hidden="true">
-        <span class="blob blob-soft"></span>
-      </div>
-      <div class="parallax-layer" data-parallax="-0.06" aria-hidden="true">
-        <svg class="plus plus-a" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>
-        <svg class="plus plus-b" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>
-        <svg class="plus plus-c" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>
-      </div>
+  <!-- HERO (PARALLAX) -->
+  <section class="hero" id="hero">
+    <div class="hero-bg" data-speed="0.35"></div>
+    <div class="hero-content" data-speed="-0.12">
+      <img class="hero-logo" src="logo-monompia.png" alt="Logo RS Monompia" onerror="this.style.display='none'">
+      <h1>Survei Kepuasan Pelayanan</h1>
+      <p class="sub">RS Monompia Kotamobagu<br>Masukan Anda membantu kami memberikan pelayanan yang lebih baik.</p>
+      <a href="#qr" class="btn-gold">Pilih Layanan</a>
+    </div>
+  </section>
 
-      <div class="container hero-content">
-        <p class="eyebrow reveal">Kuisioner Kepuasan Pelayanan Pasien</p>
-        <h1 class="reveal">Bantu Kami Menyediakan <em>Pelayanan</em> yang Lebih Baik</h1>
-        <p class="hero-lead reveal">
-          Suara Anda sangat berarti bagi Rumah Sakit Monompia Kotamobagu. Silakan nilai
-          pelayanan yang Anda terima — dari keramahan petugas, kecepatan proses, hingga
-          kenyamanan fasilitas. Jawaban Anda dijaga kerahasiaannya dan hanya digunakan
-          untuk meningkatkan mutu pelayanan.
-        </p>
-        <div class="hero-meta reveal">
-          <span class="chip">16 Pertanyaan</span>
-          <span class="chip">± 3 Menit Pengisian</span>
-          <span class="chip">Penilaian Bintang 1–5</span>
-        </div>
-        <div class="hero-actions reveal">
-          <a href="#kuisioner" class="btn btn-gold">Mulai Mengisi Kuisioner</a>
-          <a href="#petunjuk" class="btn btn-ghost">Cara Penilaian</a>
-        </div>
-      </div>
+  <!-- QR PER LAYANAN -->
+  <section class="section" id="qr">
+    <h2 class="section-title">Pindai QR Layanan</h2>
+    <p class="section-desc">Pindai QR code sesuai layanan yang baru Anda gunakan, atau pilih langsung di bawah.</p>
+    <div class="service-grid" id="serviceGrid"></div>
+  </section>
 
-      <div class="hero-wave" aria-hidden="true">
-        <svg viewBox="0 0 1440 90" preserveAspectRatio="none">
-          <path d="M0,48 C240,90 480,10 720,34 C960,58 1200,86 1440,42 L1440,90 L0,90 Z" fill="#ffffff" opacity="0.85"/>
-          <path d="M0,64 C260,96 520,34 780,52 C1040,70 1240,92 1440,60 L1440,90 L0,90 Z" fill="#ffffff"/>
-        </svg>
-      </div>
-    </section>
+  <!-- FORM SURVEI -->
+  <section class="section survey-section" id="survei">
+    <h2 class="section-title">Form Penilaian</h2>
+    <p class="section-desc">Berikan penilaian dengan memilih 1 (sangat tidak puas) hingga 5 (sangat puas).</p>
 
-    <!-- ================= Petunjuk ================= -->
-    <section class="section guide" id="petunjuk">
-      <div class="container">
-        <div class="section-head reveal">
-          <p class="eyebrow eyebrow-blue">Petunjuk Pengisian</p>
-          <h2>Cara Menilai Pelayanan Anda</h2>
-          <p>Lima langkah singkat. Penilaian menggunakan skala bintang dari 1 hingga 5.</p>
+    <div class="card">
+      <form id="surveyForm" novalidate>
+        <div class="form-group">
+          <label for="layanan">Layanan yang Anda gunakan</label>
+          <select id="layanan" name="layanan" required></select>
         </div>
 
-        <div class="guide-grid">
-          <article class="card steps-card reveal">
-            <ol class="steps">
-              <li>
-                <span class="step-no">1</span>
-                <div>
-                  <h3>Baca setiap pertanyaan</h3>
-                  <p>Telusuri 15 pertanyaan utama mengenai petugas, dokter, fasilitas, dan kenyamanan pelayanan.</p>
-                </div>
-              </li>
-              <li>
-                <span class="step-no">2</span>
-                <div>
-                  <h3>Pilih bintang sesuai pengalaman</h3>
-                  <p>Sentuh atau klik bintang 1 sampai 5. Jumlah bintang mencerminkan tingkat kepuasan Anda.</p>
-                </div>
-              </li>
-              <li>
-                <span class="step-no">3</span>
-                <div>
-                  <h3>Tuliskan saran dan masukan</h3>
-                  <p>Pada pertanyaan terakhir, sampaikan harapan atau kritik membangun untuk perbaikan layanan.</p>
-                </div>
-              </li>
-              <li>
-                <span class="step-no">4</span>
-                <div>
-                  <h3>Kirim jawaban Anda</h3>
-                  <p>Pastikan seluruh 15 pertanyaan berbintang terjawab, lalu tekan tombol kirim.</p>
-                </div>
-              </li>
-            </ol>
-            <p class="note-line">
-              Catatan: kuisioner ini berjalan di perangkat Anda (tanpa server). Hasil tidak
-              otomatis terkirim; silakan tunjukkan ringkasan hasil kepada petugas administrasi
-              jika diminta, atau cetak halaman ini melalui menu peramban.
-            </p>
-          </article>
+        <div id="questions"></div>
 
-          <article class="card scale-card reveal">
-            <h3>Arti Penilaian Bintang</h3>
-            <ul class="scale-list">
-              <li>
-                <span class="scale-stars" data-stars="1" aria-hidden="true"></span>
-                <div><strong>1 — Sangat Tidak Puas</strong><p>Pelayanan jauh dari harapan dan perlu perbaikan segera.</p></div>
-              </li>
-              <li>
-                <span class="scale-stars" data-stars="2" aria-hidden="true"></span>
-                <div><strong>2 — Kurang Puas</strong><p>Masih banyak kekurangan pada pelayanan yang diterima.</p></div>
-              </li>
-              <li>
-                <span class="scale-stars" data-stars="3" aria-hidden="true"></span>
-                <div><strong>3 — Cukup Puas</strong><p>Pelayanan berjalan lumayan, namun masih dapat ditingkatkan.</p></div>
-              </li>
-              <li>
-                <span class="scale-stars" data-stars="4" aria-hidden="true"></span>
-                <div><strong>4 — Puas</strong><p>Pelayanan baik dan sesuai dengan harapan Anda.</p></div>
-              </li>
-              <li>
-                <span class="scale-stars" data-stars="5" aria-hidden="true"></span>
-                <div><strong>5 — Sangat Puas</strong><p>Pelayanan sangat memuaskan dan melebihi harapan.</p></div>
-              </li>
-            </ul>
-          </article>
-        </div>
-      </div>
-    </section>
+        <fieldset class="q">
+          <legend>16. Saran dan masukan</legend>
+          <textarea id="saran" name="saran" rows="5" placeholder="Tuliskan saran atau masukan Anda (opsional)"></textarea>
+        </fieldset>
 
-    <!-- ================= Form Kuisioner ================= -->
-    <section class="section survey" id="kuisioner">
-      <div class="container narrow">
-        <div class="section-head reveal">
-          <p class="eyebrow eyebrow-blue">Formulir Kuisioner</p>
-          <h2>Nilai Pelayanan di RS Monompia</h2>
-          <p>Isi identitas berikut secara sukarela (boleh dikosongkan), lalu berikan penilaian pada setiap pertanyaan.</p>
-        </div>
+        <button type="submit" class="btn-gold btn-block">Kirim Survei</button>
+        <p id="formMsg" class="form-msg" role="alert"></p>
+      </form>
 
-        <!-- Identitas responden (opsional) -->
-        <form class="card identity-card reveal" id="identityForm" aria-label="Identitas responden (opsional)">
-          <div class="identity-head">
-            <h3>Data Responden <span class="optional-tag">Opsional</span></h3>
-            <p>Data hanya digunakan untuk analisis mutu dan dirahasiakan.</p>
-          </div>
-          <div class="identity-grid">
-            <label class="field">
-              <span>Nama Lengkap</span>
-              <input type="text" name="nama" placeholder="Contoh: Budi Santoso" autocomplete="name">
-            </label>
-            <label class="field">
-              <span>Umur</span>
-              <input type="number" name="umur" min="1" max="120" placeholder="Contoh: 34">
-            </label>
-            <label class="field">
-              <span>Jenis Kelamin</span>
-              <select name="jk">
-                <option value="">Pilih…</option>
-                <option value="Laki-laki">Laki-laki</option>
-                <option value="Perempuan">Perempuan</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Jenis Pelayanan</span>
-              <select name="layanan">
-                <option value="">Pilih…</option>
-                <option value="Instalasi Gawat Darurat (IGD)">Instalasi Gawat Darurat (IGD)</option>
-                <option value="Rawat Jalan / Poliklinik">Rawat Jalan / Poliklinik</option>
-                <option value="Rawat Inap">Rawat Inap</option>
-                <option value="Kesehatan Ibu dan Anak">Kesehatan Ibu dan Anak</option>
-                <option value="Laboratorium">Laboratorium</option>
-                <option value="Radiologi">Radiologi</option>
-                <option value="Apotek">Apotek</option>
-                <option value="Lainnya">Lainnya</option>
-              </select>
-            </label>
-            <label class="field field-wide">
-              <span>Tanggal Kunjungan</span>
-              <input type="date" name="tanggal" id="tanggalKunjungan">
-            </label>
-          </div>
-        </form>
-
-        <!-- Progres -->
-        <div class="progress-wrap reveal" role="status" aria-live="polite">
-          <div class="progress-meta">
-            <span id="progressText">0 dari 15 pertanyaan terjawab</span>
-            <span id="progressPct">0%</span>
-          </div>
-          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-        </div>
-
-        <!-- Daftar pertanyaan (dirender oleh script.js) -->
-        <form id="surveyForm" novalidate>
-          <div id="questionList" class="question-list"></div>
-
-          <p class="form-error" id="formError" hidden></p>
-
-          <div class="submit-row reveal">
-            <p class="submit-note">Dengan menekan tombol kirim, Anda menyetujui jawaban ini digunakan untuk peningkatan mutu pelayanan.</p>
-            <button type="submit" class="btn btn-gold btn-large" id="submitBtn">Kirim Jawaban</button>
-          </div>
-        </form>
-
-        <!-- Hasil / Sukses -->
-        <section class="card result-card" id="resultCard" hidden aria-live="polite">
-          <div class="result-badge" aria-hidden="true">
-            <svg viewBox="0 0 64 64" width="56" height="56">
-              <circle cx="32" cy="32" r="30" fill="#e6c97e"/>
-              <path d="M20 33l8 8 16-18" fill="none" stroke="#1f5286" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-          <h2>Terima Kasih Atas Masukan Anda</h2>
-          <p class="result-lead">Jawaban Anda menjadi bahan evaluasi berharga bagi Rumah Sakit Monompia Kotamobagu.</p>
-
-          <div class="result-score">
-            <div class="score-number" id="avgScore">0.0</div>
-            <div>
-              <div class="result-stars" id="resultStars" aria-hidden="true"></div>
-              <p class="result-level" id="resultLevel">—</p>
-            </div>
-          </div>
-          <dl class="result-detail" id="resultDetail"></dl>
-
-          <p class="note-line">Silakan tunjukkan ringkasan ini kepada petugas jika diminta, atau gunakan tombol cetak berikut.</p>
-          <div class="result-actions">
-            <button type="button" class="btn btn-ghost" id="printBtn">Cetak Halaman Ini</button>
-            <button type="button" class="btn btn-gold" id="resetBtn">Isi Kuisioner Baru</button>
-          </div>
-        </section>
-      </div>
-    </section>
-  </main>
-
-  <!-- ================= Footer ================= -->
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 48 48" width="34" height="34">
-              <circle cx="24" cy="24" r="22" fill="#e6c97e"/>
-              <path d="M19 12h10v7h7v10h-7v7H19v-7h-7V19h7z" fill="#1f5286"/>
-            </svg>
-          </span>
-          <span class="brand-text">
-            <strong>Rumah Sakit Monompia</strong>
-            <small>Kotamobagu, Sulawesi Utara</small>
-          </span>
-        </div>
-        <p>
-          Komitmen kami adalah memberikan pelayanan kesehatan yang ramah, cepat, aman,
-          dan berkualitas bagi seluruh masyarakat Kota Kotamobagu dan sekitarnya.
-        </p>
-      </div>
-
-      <nav class="footer-col" aria-label="Tautan halaman">
-        <h3>Halaman</h3>
-        <a href="#beranda">Beranda</a>
-        <a href="#petunjuk">Petunjuk Pengisian</a>
-        <a href="#kuisioner">Kuisioner Kepuasan</a>
-      </nav>
-
-      <div class="footer-col">
-        <h3>Informasi Layanan</h3>
-        <p>Pelayanan Rawat Jalan: Senin – Sabtu</p>
-        <p>Instalasi Gawat Darurat: 24 Jam</p>
-        <p>Loket Pendaftaran: Gedung Pelayanan Utama</p>
-        <p>Kota Kotamobagu, Provinsi Sulawesi Utara</p>
-      </div>
-
-      <div class="footer-col">
-        <h3>Prinsip Kami</h3>
-        <p>Slogan pelayanan: ramah, cepat, bersih, aman, dan kerahasiaan terjaga.</p>
-        <p>Setiap keluhan dan saran masyarakat ditindaklanjuti untuk perbaikan mutu layanan.</p>
+      <div id="thanks" class="thanks hidden">
+        <div class="thanks-icon">✓</div>
+        <h2>Terima Kasih</h2>
+        <p>Masukan Anda sudah kami terima dan akan menjadi bahan perbaikan pelayanan RS Monompia.</p>
+        <button id="resetBtn" class="btn-gold">Isi Survei Lagi</button>
       </div>
     </div>
-    <div class="footer-bottom">
-      <div class="container footer-bottom-inner">
-        <p>© <span id="year"></span> Rumah Sakit Monompia Kotamobagu. Seluruh hak cipta dilindungi.</p>
-        <p>Kuisioner bersifat anonim dan hanya untuk peningkatan mutu pelayanan.</p>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="footer">
+    <div class="footer-grid">
+      <div>
+        <h4>RS Monompia</h4>
+        <p>Rumah Sakit Monompia Kotamobagu, berkomitmen memberikan pelayanan kesehatan yang ramah, aman, dan berkualitas.</p>
+      </div>
+      <div>
+        <h4>Kontak</h4>
+        <p>Alamat: Jl. [isi alamat], Kotamobagu</p>
+        <p>Telepon: [isi nomor telepon]</p>
+        <p>Email: [isi email]</p>
+      </div>
+      <div>
+        <h4>Menu</h4>
+        <a href="#qr">Pilih Layanan</a>
+        <a href="#survei">Form Survei</a>
       </div>
     </div>
+    <div class="copy">&copy; <span id="year"></span> RS Monompia Kotamobagu. Hak cipta dilindungi.</div>
   </footer>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
