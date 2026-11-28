@@ -1,478 +1,318 @@
+/* =========================================================
+   PENGATURAN — ubah bagian ini saja
+   ========================================================= */
+const CONFIG = {
+  // Alamat publik website (GitHub Pages). Kosongkan = pakai alamat halaman saat ini.
+  // Contoh: 'https://namaanda.github.io/survei-monompia/'
+  SITE_URL: '',
+
+  // Pengiriman ke Google Sheets tanpa Apps Script (lewat Google Form).
+  // 1) Buat Google Form dengan 16 pertanyaan (15 "Skala linear 1-5", 1 "Paragraf"),
+  //    lalu hubungkan ke Google Sheets (tab Tanggapan > ikon Sheets).
+  // 2) Ambil alamat form, ganti akhiran /viewform menjadi /formResponse.
+  // 3) Ambil kode entry tiap pertanyaan (Form > menu ⋮ > "Dapatkan link isi otomatis").
+  FORM_URL: '', // contoh: 'https://docs.google.com/forms/d/e/XXXX/formResponse'
+  ENTRIES: [
+    // 'entry.111111111', 'entry.222222222', ... total 16 (urutan sama dengan pertanyaan)
+  ],
+
+  // PIN untuk membuka halaman laporan. GANTI sebelum dipakai.
+  // Catatan: PIN ini hanya penghalang ringan karena tersimpan di kode halaman.
+  ADMIN_PIN: '1234',
+
+  STORAGE_KEY: 'monompia_survei_v1'
+};
+
 const QUESTIONS = [
-  { id: 1, text: "apakah petugas memberikan pelayanan dengan ramah dan sopan ?", type: "rating" },
-  { id: 2, text: "apakah petugas memberikan informasi dengan jelas ?", type: "rating" },
-  { id: 3, text: "apakah proses pendaftaran mudah dilakukan ?", type: "rating" },
-  { id: 4, text: "apakah anda merasa pelayanan diberikan dengan cepat ?", type: "rating" },
-  { id: 5, text: "apakah dokter memberikan penjelasan yang mudah dipahami ?", type: "rating" },
-  { id: 6, text: "apakah perawat memberikan pelayanan dengan baik dan ramah ?", type: "rating" },
-  { id: 7, text: "apakah petugas cepat merespon kebutuhan anda ?", type: "rating" },
-  { id: 8, text: "apakah anda merasa aman dan nyaman selama mendapatkan pelayanan ?", type: "rating" },
-  { id: 9, text: "apakah kebersihan rumah sakit sudah baik ?", type: "rating" },
-  { id: 10, text: "apakah fasilitas rumah sakit memadai ?", type: "rating" },
-  { id: 11, text: "apakah petugas menjaga privasi dan kerahasiaan anda ?", type: "rating" },
-  { id: 12, text: "apakah proses administrasi/pembayaran mudah ?", type: "rating" },
-  { id: 13, text: "apakah anda puas dengan pelayanan rumah sakit secara keseluruhan ?", type: "rating" },
-  { id: 14, text: "apakah anda bersedia menggunakan kembali pelayanan dari rumah sakit ini ?", type: "rating" },
-  { id: 15, text: "apakah anda bersedia merekomendasikan rumah sakit ini kepada keluarga/kerabat ?", type: "rating" },
-  { id: 16, text: "saran dan masukan", type: "text" }
+  'Apakah petugas memberikan pelayanan dengan ramah dan sopan?',
+  'Apakah petugas memberikan informasi dengan jelas?',
+  'Apakah proses pendaftaran mudah dilakukan?',
+  'Apakah Anda merasa pelayanan diberikan dengan cepat?',
+  'Apakah dokter memberikan penjelasan yang mudah dipahami?',
+  'Apakah perawat memberikan pelayanan dengan baik dan ramah?',
+  'Apakah petugas cepat merespon kebutuhan Anda?',
+  'Apakah Anda merasa aman dan nyaman selama mendapatkan pelayanan?',
+  'Apakah kebersihan rumah sakit sudah baik?',
+  'Apakah fasilitas rumah sakit memadai?',
+  'Apakah petugas menjaga privasi dan kerahasiaan Anda?',
+  'Apakah proses administrasi/pembayaran mudah?',
+  'Apakah Anda puas dengan pelayanan rumah sakit secara keseluruhan?',
+  'Apakah Anda bersedia menggunakan kembali pelayanan dari rumah sakit ini?',
+  'Apakah Anda bersedia merekomendasikan rumah sakit ini kepada keluarga/kerabat?'
 ];
+const SARAN_LABEL = 'Saran dan masukan';
+const LABELS = ['', 'Sangat tidak puas', 'Tidak puas', 'Cukup', 'Puas', 'Sangat puas'];
 
-const RATING_LABELS = {
-  1: "Sangat Kurang (1/5)",
-  2: "Kurang (2/5)",
-  3: "Cukup (3/5)",
-  4: "Baik (4/5)",
-  5: "Sangat Baik (5/5)"
-};
+const $ = (s, r = document) => r.querySelector(s);
+const params = new URLSearchParams(location.search);
+const MODE = params.get('mode'); // 'online' | 'langsung' | null
+let answers = new Array(QUESTIONS.length).fill(0);
 
-const state = {
-  ratings: {},
-  suggestion: "",
-  lastReport: null
-};
-
-// --- Layar Selamat Datang ---
-const welcomeScreen = document.getElementById("welcome-screen");
-const enterSiteBtn = document.getElementById("enter-site-btn");
-const reopenWelcomeBtn = document.getElementById("reopen-welcome-btn");
-
-enterSiteBtn.addEventListener("click", () => {
-  welcomeScreen.classList.add("hidden-welcome");
+/* ---------- Layar selamat datang ---------- */
+const splash = $('#splash');
+$('#enterBtn').textContent = MODE ? 'Mulai survei' : 'Masuk';
+$('#enterBtn').addEventListener('click', () => {
+  splash.classList.add('hide');
+  document.body.classList.remove('locked');
+  if (MODE) setTimeout(() => $('#survei').scrollIntoView({ behavior: 'smooth' }), 300);
 });
 
-reopenWelcomeBtn.addEventListener("click", () => {
-  welcomeScreen.classList.remove("hidden-welcome");
+/* ---------- Latar animasi kesehatan ---------- */
+(function healthBackground() {
+  const icons = [
+    '<svg width="S" height="S" viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>',
+    '<svg width="S" height="S" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.800-8 11-8 11z"/></svg>',
+    '<svg width="S" height="S" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s6 7 6 12a6 6 0 0 1-12 0c0-5 6-12 6-12z"/></svg>',
+    '<svg width="S" height="S" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2-6 4 12 2-6h7"/></svg>'
+  ];
+  const box = $('#bgHealth');
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('span');
+    const size = 18 + Math.random() * 26;
+    el.className = 'hi' + (i % 4 === 0 ? ' gold' : '');
+    el.innerHTML = icons[i % icons.length].replace(/S/g, Math.round(size));
+    el.style.left = Math.random() * 100 + '%';
+    el.style.animationDuration = 14 + Math.random() * 16 + 's';
+    el.style.animationDelay = -Math.random() * 30 + 's';
+    box.appendChild(el);
+  }
+})();
+
+/* ---------- Navigasi ---------- */
+const nav = $('#nav'), menu = $('#menu'), burger = $('#burger');
+burger.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open);
+});
+menu.addEventListener('click', e => { if (e.target.tagName === 'A') { menu.classList.remove('open'); burger.setAttribute('aria-expanded', false); } });
+$('#year').textContent = new Date().getFullYear();
+
+/* ---------- Paralaks ---------- */
+const layers = document.querySelectorAll('[data-speed]');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let ticking = false;
+function onScroll() {
+  const y = window.scrollY;
+  nav.classList.toggle('solid', y > 40);
+  if (!reduce && y < window.innerHeight * 1.2) {
+    layers.forEach(l => { l.style.transform = `translate3d(0,${y * parseFloat(l.dataset.speed)}px,0)`; });
+  }
+  ticking = false;
+}
+window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+onScroll();
+
+/* ---------- Survei (akordeon) ---------- */
+const qBox = $('#questions');
+
+function starHTML(i) {
+  let s = '<div class="stars" role="radiogroup" aria-label="Penilaian bintang 1 sampai 5">';
+  for (let n = 1; n <= 5; n++) s += `<button type="button" class="star" data-q="${i}" data-v="${n}" role="radio" aria-checked="false" aria-label="${n} bintang, ${LABELS[n]}">★</button>`;
+  return s + '</div><div class="scale"><span>Sangat tidak puas</span><span>Sangat puas</span></div>';
+}
+
+function buildQuestions() {
+  qBox.innerHTML = '';
+  QUESTIONS.forEach((q, i) => {
+    qBox.insertAdjacentHTML('beforeend', `
+      <div class="q-item" id="qi${i}">
+        <button type="button" class="q-head" aria-expanded="false" aria-controls="qb${i}">
+          <span class="q-num">${i + 1}</span>
+          <span class="q-text">${q}</span>
+          <span class="q-val" id="qv${i}"></span>
+          <span class="chev"></span>
+        </button>
+        <div class="q-body" id="qb${i}"><div class="q-inner"><div>${starHTML(i)}</div></div></div>
+      </div>`);
+  });
+  qBox.insertAdjacentHTML('beforeend', `
+    <div class="q-item" id="qi15">
+      <button type="button" class="q-head" aria-expanded="false" aria-controls="qb15">
+        <span class="q-num">16</span>
+        <span class="q-text">${SARAN_LABEL} (boleh dikosongkan)</span>
+        <span class="chev"></span>
+      </button>
+      <div class="q-body" id="qb15"><div class="q-inner"><div>
+        <label for="saran" class="scale" style="display:block;margin-bottom:.4rem">Tuliskan saran, kritik, atau pengalaman Anda.</label>
+        <textarea id="saran" maxlength="1000" placeholder="Ketik di sini..."></textarea>
+      </div></div></div>
+    </div>`);
+}
+
+qBox.addEventListener('click', e => {
+  const head = e.target.closest('.q-head');
+  if (head) {
+    const item = head.parentElement;
+    const open = item.classList.toggle('open');
+    head.setAttribute('aria-expanded', open);
+    return;
+  }
+  const star = e.target.closest('.star');
+  if (star) setAnswer(+star.dataset.q, +star.dataset.v);
 });
 
-// --- Efek Paralaks ---
-const parallaxLayers = document.querySelectorAll(".parallax-layer");
-window.addEventListener(
-  "scroll",
-  () => {
-    const scrollY = window.scrollY;
-    parallaxLayers.forEach((layer) => {
-      const speed = parseFloat(layer.dataset.speed || "0.2");
-      layer.style.transform = `translate3d(0, ${scrollY * speed * 0.45}px, 0)`;
-    });
-  },
-  { passive: true }
-);
-
-// --- Animasi Kesehatan di Latar Belakang (Canvas) ---
-const healthCanvas = document.getElementById("health-canvas");
-const hCtx = healthCanvas.getContext("2d");
-let particles = [];
-
-function resizeHealthCanvas() {
-  healthCanvas.width = window.innerWidth;
-  healthCanvas.height = window.innerHeight;
-}
-
-function initParticles() {
-  const count = Math.min(28, Math.max(12, Math.floor(window.innerWidth / 55)));
-  particles = Array.from({ length: count }, (_, idx) => ({
-    x: Math.random() * healthCanvas.width,
-    y: Math.random() * healthCanvas.height,
-    size: 10 + Math.random() * 14,
-    speedY: 0.22 + Math.random() * 0.45,
-    drift: (Math.random() - 0.5) * 0.35,
-    alpha: 0.14 + Math.random() * 0.18,
-    kind: idx % 3 === 0 ? "cross" : idx % 3 === 1 ? "heart" : "ring",
-    phase: Math.random() * Math.PI * 2
-  }));
-}
-
-function drawCross(ctx, s) {
-  const t = s * 0.34;
-  ctx.beginPath();
-  ctx.roundRect(-t / 2, -s / 2, t, s, 3);
-  ctx.roundRect(-s / 2, -t / 2, s, t, 3);
-  ctx.fill();
-}
-
-function drawHeart(ctx, s) {
-  ctx.beginPath();
-  ctx.moveTo(0, s * 0.35);
-  ctx.bezierCurveTo(-s * 0.6, -s * 0.15, -s * 0.5, -s * 0.65, 0, -s * 0.25);
-  ctx.bezierCurveTo(s * 0.5, -s * 0.65, s * 0.6, -s * 0.15, 0, s * 0.35);
-  ctx.fill();
-}
-
-function animateHealthBg() {
-  hCtx.clearRect(0, 0, healthCanvas.width, healthCanvas.height);
-
-  particles.forEach((p) => {
-    p.y -= p.speedY;
-    p.x += Math.sin(p.phase) * p.drift;
-    p.phase += 0.015;
-
-    if (p.y < -30) {
-      p.y = healthCanvas.height + 30;
-      p.x = Math.random() * healthCanvas.width;
-    }
-
-    hCtx.save();
-    hCtx.translate(p.x, p.y);
-    hCtx.globalAlpha = p.alpha;
-
-    if (p.kind === "cross") {
-      hCtx.fillStyle = "#1677b8";
-      drawCross(hCtx, p.size);
-    } else if (p.kind === "heart") {
-      hCtx.fillStyle = "#d4a024";
-      drawHeart(hCtx, p.size);
-    } else {
-      hCtx.strokeStyle = "#2b94dc";
-      hCtx.lineWidth = 2;
-      hCtx.beginPath();
-      hCtx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
-      hCtx.stroke();
-    }
-
-    hCtx.restore();
+function setAnswer(i, v) {
+  answers[i] = v;
+  const item = $('#qi' + i);
+  item.classList.add('done');
+  item.querySelectorAll('.star').forEach(s => {
+    const on = +s.dataset.v <= v;
+    s.classList.toggle('on', on);
+    s.setAttribute('aria-checked', +s.dataset.v === v);
   });
-
-  requestAnimationFrame(animateHealthBg);
-}
-
-resizeHealthCanvas();
-initParticles();
-animateHealthBg();
-
-window.addEventListener("resize", () => {
-  resizeHealthCanvas();
-  initParticles();
-});
-
-// --- Render 16 Pertanyaan (Terbuka saat diklik) ---
-const questionsContainer = document.getElementById("questions-container");
-const progressText = document.getElementById("progress-text");
-const progressPercent = document.getElementById("progress-percent");
-const progressBarFill = document.getElementById("progress-bar-fill");
-
-function renderQuestions() {
-  questionsContainer.innerHTML = "";
-
-  QUESTIONS.forEach((q) => {
-    const card = document.createElement("div");
-    card.className = "q-card";
-    card.dataset.qid = q.id;
-
-    const trigger = document.createElement("button");
-    trigger.type = "button";
-    trigger.className = "q-trigger";
-    trigger.setAttribute("aria-expanded", "false");
-
-    trigger.innerHTML = `
-      <span class="q-title-wrap">
-        <span class="q-number">${q.id}</span>
-        <span class="q-text">${q.text}</span>
-      </span>
-      <span class="q-meta-right">
-        <span class="q-status-pill" id="status-${q.id}">Belum diisi</span>
-        <span class="q-chevron" aria-hidden="true">▾</span>
-      </span>
-    `;
-
-    const panel = document.createElement("div");
-    panel.className = "q-panel";
-
-    if (q.type === "rating") {
-      const row = document.createElement("div");
-      row.className = "star-rating-row";
-
-      const labelEl = document.createElement("span");
-      labelEl.className = "rating-label";
-      labelEl.id = `rating-label-${q.id}`;
-      labelEl.textContent = "Pilih bintang 1 sampai 5";
-
-      for (let star = 1; star <= 5; star++) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "star-btn";
-        btn.textContent = "★";
-        btn.setAttribute("aria-label", `Bintang ${star} dari 5 untuk pertanyaan ${q.id}`);
-        btn.addEventListener("click", () => setRating(q.id, star, card, row, labelEl));
-        row.appendChild(btn);
-      }
-
-      row.appendChild(labelEl);
-      panel.appendChild(row);
-    } else {
-      const textarea = document.createElement("textarea");
-      textarea.className = "suggestion-textarea";
-      textarea.id = "suggestion-input";
-      textarea.placeholder = "Tuliskan saran, masukan, atau pelaporan pelayanan untuk RSUD Monompia Kotamobagu...";
-      textarea.addEventListener("input", (e) => {
-        state.suggestion = e.target.value.trim();
-        updateCardStatus(q.id, card, Boolean(state.suggestion));
-        updateProgress();
-      });
-      panel.appendChild(textarea);
-    }
-
-    // Pertanyaan terbuka ketika diklik
-    trigger.addEventListener("click", () => {
-      const willOpen = !card.classList.contains("is-open");
-      card.classList.toggle("is-open", willOpen);
-      trigger.setAttribute("aria-expanded", String(willOpen));
-    });
-
-    card.appendChild(trigger);
-    card.appendChild(panel);
-    questionsContainer.appendChild(card);
-  });
-}
-
-function setRating(qId, value, card, row, labelEl) {
-  state.ratings[qId] = value;
-  const buttons = row.querySelectorAll(".star-btn");
-  buttons.forEach((b, idx) => {
-    b.classList.toggle("active", idx < value);
-  });
-  labelEl.textContent = RATING_LABELS[value];
-  updateCardStatus(qId, card, true, `★ ${value}/5`);
+  $('#qv' + i).textContent = `${v} ★`;
   updateProgress();
-}
-
-function updateCardStatus(qId, card, done, customLabel = "Terisi") {
-  const pill = document.getElementById(`status-${qId}`);
-  card.classList.toggle("is-answered", done);
-  pill.textContent = done ? customLabel : "Belum diisi";
+  // Buka pertanyaan berikutnya agar pengisian lebih lancar
+  setTimeout(() => {
+    item.classList.remove('open');
+    item.querySelector('.q-head').setAttribute('aria-expanded', false);
+    const next = $('#qi' + (i + 1));
+    if (next && !next.classList.contains('done')) {
+      next.classList.add('open');
+      next.querySelector('.q-head').setAttribute('aria-expanded', true);
+    }
+  }, 350);
 }
 
 function updateProgress() {
-  const ratingCount = Object.keys(state.ratings).length;
-  const suggestionDone = state.suggestion.length > 0 ? 1 : 0;
-  const answered = ratingCount + suggestionDone;
-  const total = QUESTIONS.length;
-  const pct = Math.round((answered / total) * 100);
-
-  progressText.textContent = `Terjawab: ${answered} dari ${total} item`;
-  progressPercent.textContent = `${pct}%`;
-  progressBarFill.style.width = `${pct}%`;
+  const n = answers.filter(Boolean).length;
+  $('#progFill').style.width = (n / QUESTIONS.length * 100) + '%';
+  $('#progText').textContent = `${n} dari ${QUESTIONS.length} terjawab`;
 }
 
-// Kontrol Buka/Tutup Semua & Reset
-document.getElementById("expand-all-btn").addEventListener("click", () => {
-  document.querySelectorAll(".q-card").forEach((card) => {
-    card.classList.add("is-open");
-    card.querySelector(".q-trigger").setAttribute("aria-expanded", "true");
-  });
-});
-
-document.getElementById("collapse-all-btn").addEventListener("click", () => {
-  document.querySelectorAll(".q-card").forEach((card) => {
-    card.classList.remove("is-open");
-    card.querySelector(".q-trigger").setAttribute("aria-expanded", "false");
-  });
-});
-
-document.getElementById("reset-form-btn").addEventListener("click", () => {
-  state.ratings = {};
-  state.suggestion = "";
-  document.getElementById("survey-form").reset();
-  renderQuestions();
+function resetForm() {
+  answers = new Array(QUESTIONS.length).fill(0);
+  buildQuestions();
   updateProgress();
-  document.getElementById("report-output").classList.add("hidden");
-  document.getElementById("form-feedback").textContent = "Isian survei telah direset.";
-});
+  $('#formMsg').textContent = '';
+}
 
-// --- Submit & Pembuatan Laporan ---
-const surveyForm = document.getElementById("survey-form");
-const formFeedback = document.getElementById("form-feedback");
-const reportOutput = document.getElementById("report-output");
-const reportSummary = document.getElementById("report-summary");
-const reportDetails = document.getElementById("report-details");
+/* ---------- Kirim survei ---------- */
+const getData = () => { try { return JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY)) || []; } catch (e) { return []; } };
+const setData = d => { try { localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(d)); } catch (e) {} };
 
-surveyForm.addEventListener("submit", (e) => {
-  e.preventDefault();
+async function sendToForm(rec) {
+  if (!CONFIG.FORM_URL || CONFIG.ENTRIES.length < 16) return false;
+  const fd = new FormData();
+  rec.r.forEach((v, i) => fd.append(CONFIG.ENTRIES[i], v));
+  fd.append(CONFIG.ENTRIES[15], rec.saran);
+  try { await fetch(CONFIG.FORM_URL, { method: 'POST', mode: 'no-cors', body: fd }); return true; }
+  catch (e) { return false; }
+}
 
-  const missingRatings = [];
-  for (let i = 1; i <= 15; i++) {
-    if (!state.ratings[i]) missingRatings.push(i);
-  }
-
-  if (missingRatings.length > 0) {
-    formFeedback.textContent = `Mohon lengkapi penilaian bintang (1–5) pada pertanyaan nomor: ${missingRatings.join(", ")}.`;
-    const firstMissingCard = document.querySelector(`.q-card[data-qid="${missingRatings[0]}"]`);
-    if (firstMissingCard) {
-      firstMissingCard.classList.add("is-open");
-      firstMissingCard.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+$('#submitBtn').addEventListener('click', async () => {
+  const msg = $('#formMsg');
+  const firstEmpty = answers.findIndex(v => !v);
+  if (firstEmpty !== -1) {
+    msg.className = 'form-msg err';
+    msg.textContent = `Pertanyaan nomor ${firstEmpty + 1} belum dijawab.`;
+    const item = $('#qi' + firstEmpty);
+    item.classList.add('open');
+    item.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
-
-  const values = Object.values(state.ratings);
-  const avg = (values.reduce((a, b) => a + b, 0) / values.length).toFixed(2);
-  const pctScore = Math.round(((avg - 1) / 4) * 100);
-
-  const reportData = {
-    rumahSakit: "RSUD Monompia Kotamobagu",
-    waktuPengisian: new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }),
-    pelapor: {
-      nama: document.getElementById("reporter-name").value.trim() || "Anonim",
-      unit: document.getElementById("reporter-unit").value.trim() || "Tidak disebutkan",
-      kontak: document.getElementById("reporter-phone").value.trim() || "-"
-    },
-    rataRataBintang: Number(avg),
-    indeksKepuasanPersen: pctScore,
-    jawabanRating: state.ratings,
-    saranDanMasukan: state.suggestion || "(Tidak ada saran/masukan tertulis)"
-  };
-
-  state.lastReport = reportData;
-  formFeedback.textContent = "Terima kasih! Survei dan pelaporan Anda telah diproses.";
-
-  reportSummary.innerHTML = `
-    <div class="summary-tile">
-      <strong>${avg} / 5.00</strong>
-      <span>Rata-Rata Penilaian (1–15)</span>
-    </div>
-    <div class="summary-tile">
-      <strong>${pctScore}%</strong>
-      <span>Indeks Kepuasan Layanan</span>
-    </div>
-    <div class="summary-tile">
-      <strong>${reportData.pelapor.nama}</strong>
-      <span>Unit: ${reportData.pelapor.unit}</span>
-    </div>
-  `;
-
-  const rowsHtml = QUESTIONS.map((q) => {
-    const val = q.type === "rating"
-      ? `${"★".repeat(state.ratings[q.id])} (${state.ratings[q.id]}/5)`
-      : (state.suggestion || "-");
-    return `
-      <div class="report-row">
-        <span><strong>${q.id}.</strong> ${q.text}</span>
-        <strong>${val}</strong>
-      </div>
-    `;
-  }).join("");
-
-  reportDetails.innerHTML = rowsHtml;
-  reportOutput.classList.remove("hidden");
-  reportOutput.scrollIntoView({ behavior: "smooth", block: "start" });
+  const btn = $('#submitBtn');
+  btn.disabled = true; btn.textContent = 'Mengirim...';
+  const rec = { waktu: new Date().toISOString(), mode: MODE || 'online', r: answers.slice(), saran: ($('#saran').value || '').trim() };
+  const d = getData(); d.push(rec); setData(d);
+  await sendToForm(rec);
+  btn.disabled = false; btn.textContent = 'Kirim survei';
+  showModal(MODE === 'langsung');
 });
 
-document.getElementById("download-report-btn").addEventListener("click", () => {
-  if (!state.lastReport) return;
-  const blob = new Blob([JSON.stringify(state.lastReport, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `laporan-survei-rs-monompia-${Date.now()}.json`;
+$('#resetBtn').addEventListener('click', resetForm);
+
+function showModal(autoReset) {
+  $('#modalText').textContent = autoReset
+    ? 'Survei Anda sudah terkirim. Formulir akan dikosongkan untuk pasien berikutnya.'
+    : 'Survei Anda sudah terkirim. Masukan Anda sangat berarti bagi kami.';
+  $('#modal').hidden = false;
+  resetForm();
+  if (autoReset) setTimeout(closeModal, 5000);
+}
+function closeModal() { $('#modal').hidden = true; window.scrollTo({ top: $('#survei').offsetTop - 60, behavior: 'smooth' }); }
+$('#modalClose').addEventListener('click', closeModal);
+
+if (MODE) {
+  const b = $('#modeBanner');
+  b.hidden = false;
+  b.textContent = MODE === 'langsung'
+    ? 'Mode isi langsung di rumah sakit. Formulir otomatis kosong setelah terkirim.'
+    : 'Mode isi online. Terima kasih sudah meluangkan waktu.';
+}
+
+/* ---------- QR Code ---------- */
+(function buildQR() {
+  const base = (CONFIG.SITE_URL || (location.origin + location.pathname)).split('?')[0].split('#')[0];
+  const online = base + '?mode=online';
+  const langsung = base + '?mode=langsung';
+  $('#linkOnline').href = online;
+  $('#linkLangsung').href = langsung;
+  if (typeof QRCode === 'undefined') {
+    $('#qrNote').textContent = 'QR Code belum tampil karena pustaka belum termuat. Periksa koneksi internet.';
+    return;
+  }
+  const opts = { width: 180, height: 180, colorDark: '#12385a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H };
+  new QRCode($('#qrOnline'), Object.assign({ text: online }, opts));
+  new QRCode($('#qrLangsung'), Object.assign({ text: langsung }, opts));
+  if (location.protocol === 'file:' && !CONFIG.SITE_URL) {
+    $('#qrNote').textContent = 'Website masih dibuka dari file di perangkat. Isi SITE_URL di script.js dengan alamat GitHub Pages agar QR Code bisa dipindai pasien.';
+  }
+})();
+
+/* ---------- Laporan ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => n.toFixed(2).replace('.', ',');
+
+$('#pinBtn').addEventListener('click', unlock);
+$('#pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+function unlock() {
+  if ($('#pinInput').value === CONFIG.ADMIN_PIN) {
+    $('#reportLock').hidden = true;
+    $('#reportBody').hidden = false;
+    renderReport();
+  } else {
+    $('#pinMsg').className = 'form-msg err';
+    $('#pinMsg').textContent = 'PIN salah. Coba lagi.';
+  }
+}
+
+function renderReport() {
+  const d = getData(), n = d.length;
+  const avgs = QUESTIONS.map((_, i) => n ? d.reduce((s, x) => s + x.r[i], 0) / n : 0);
+  const all = n ? avgs.reduce((a, b) => a + b, 0) / avgs.length : 0;
+  const rec = n ? d.filter(x => x.r[14] >= 4).length / n * 100 : 0;
+  $('#stTotal').textContent = n;
+  $('#stAvg').textContent = fmt(all);
+  $('#stRec').textContent = Math.round(rec) + '%';
+  $('#avgList').innerHTML = QUESTIONS.map((q, i) => `
+    <div class="avg-row"><p><span>${i + 1}. ${q}</span><b>${fmt(avgs[i])}</b></p>
+    <div class="avg-bar"><i style="width:${avgs[i] / 5 * 100}%"></i></div></div>`).join('');
+  const sar = d.filter(x => x.saran).slice().reverse();
+  $('#sarList').innerHTML = sar.length
+    ? sar.map(x => `<li>${esc(x.saran)}<small>${new Date(x.waktu).toLocaleString('id-ID')}</small></li>`).join('')
+    : '<li>Belum ada saran masuk.</li>';
+}
+
+$('#csvBtn').addEventListener('click', () => {
+  const d = getData();
+  const head = ['Waktu', 'Mode', ...QUESTIONS.map((_, i) => 'P' + (i + 1)), 'Saran'];
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const rows = d.map(x => [new Date(x.waktu).toLocaleString('id-ID'), x.mode, ...x.r, x.saran].map(q).join(','));
+  const csv = '\uFEFF' + [head.map(q).join(','), ...rows].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'laporan-survei-rs-monompia.csv';
   a.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 
-// --- Generator QR Code Matriks (Tanpa Ketergantungan Library Eksternal) ---
-const qrCanvas = document.getElementById("qr-canvas");
-const qrCtx = qrCanvas.getContext("2d");
-const qrInput = document.getElementById("survey-target-url");
-const qrCaption = document.getElementById("qr-caption");
-
-function buildQrMatrix(text) {
-  const size = 25;
-  const grid = Array.from({ length: size }, () => Array(size).fill(0));
-  const reserved = Array.from({ length: size }, () => Array(size).fill(false));
-
-  function drawFinder(r0, c0) {
-    for (let r = -1; r <= 7; r++) {
-      for (let c = -1; c <= 7; c++) {
-        const rr = r0 + r;
-        const cc = c0 + c;
-        if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
-        reserved[rr][cc] = true;
-        const onOuter = r === 0 || r === 6 || c === 0 || c === 6;
-        const onInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-        grid[rr][cc] = onOuter || onInner ? 1 : 0;
-      }
-    }
+$('#clearBtn').addEventListener('click', () => {
+  if (confirm('Hapus semua data survei yang tersimpan di perangkat ini? Data di Google Sheets tidak ikut terhapus.')) {
+    setData([]); renderReport();
   }
-
-  drawFinder(0, 0);
-  drawFinder(0, size - 7);
-  drawFinder(size - 7, 0);
-
-  // Timing patterns
-  for (let i = 8; i < size - 8; i++) {
-    grid[6][i] = i % 2 === 0 ? 1 : 0;
-    grid[i][6] = i % 2 === 0 ? 1 : 0;
-    reserved[6][i] = true;
-    reserved[i][6] = true;
-  }
-
-  // Bitstream deterministik dari teks URL
-  const bits = [];
-  for (let i = 0; i < text.length; i++) {
-    const code = text.charCodeAt(i);
-    for (let b = 7; b >= 0; b--) {
-      bits.push((code >> b) & 1);
-    }
-  }
-  while (bits.length < size * size) {
-    bits.push((bits.length * 7 + 3) % 2);
-  }
-
-  let bitIdx = 0;
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      if (!reserved[r][c]) {
-        const mask = (r + c) % 2 === 0 ? 0 : 1;
-        grid[r][c] = bits[bitIdx % bits.length] ^ mask;
-        bitIdx++;
-      }
-    }
-  }
-
-  return grid;
-}
-
-function renderQrCode(text) {
-  const cleanText = text.trim() || window.location.href;
-  const matrix = buildQrMatrix(cleanText);
-  const n = matrix.length;
-  const padding = 16;
-  const cell = Math.floor((qrCanvas.width - padding * 2) / n);
-  const offset = Math.floor((qrCanvas.width - cell * n) / 2);
-
-  qrCtx.fillStyle = "#ffffff";
-  qrCtx.fillRect(0, 0, qrCanvas.width, qrCanvas.height);
-
-  for (let r = 0; r < n; r++) {
-    for (let c = 0; c < n; c++) {
-      if (matrix[r][c]) {
-        const isCornerAccent = (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
-        qrCtx.fillStyle = isCornerAccent ? "#0e4d7a" : "#0b2d48";
-        qrCtx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
-      }
-    }
-  }
-
-  // Lencana emas di tengah QR
-  const center = qrCanvas.width / 2;
-  qrCtx.fillStyle = "#d4a024";
-  qrCtx.beginPath();
-  qrCtx.arc(center, center, 13, 0, Math.PI * 2);
-  qrCtx.fill();
-
-  qrCtx.fillStyle = "#ffffff";
-  qrCtx.font = "bold 12px sans-serif";
-  qrCtx.textAlign = "center";
-  qrCtx.textBaseline = "middle";
-  qrCtx.fillText("RS", center, center + 0.5);
-
-  qrCaption.textContent = `Tautan QR: ${cleanText}`;
-}
-
-document.getElementById("update-qr-btn").addEventListener("click", () => {
-  renderQrCode(qrInput.value);
 });
 
-// Inisialisasi Awal
-renderQuestions();
+/* ---------- Mulai ---------- */
+buildQuestions();
 updateProgress();
-renderQrCode(qrInput.value);
-document.getElementById("current-year").textContent = new Date().getFullYear();
