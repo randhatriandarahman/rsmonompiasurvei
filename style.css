@@ -30,7 +30,7 @@ h1,h2,h3{font-family:var(--head);color:var(--navy);line-height:1.15}
 .logo-wrap{display:inline-grid;place-items:center;border-radius:50%;background:#fff;border:2px solid var(--gold);overflow:hidden;flex:none}
 .logo-wrap.big{width:120px;height:120px;box-shadow:0 0 0 8px rgba(233,207,122,.35)}
 .logo-wrap.small{width:42px;height:42px}
-.logo-wrap img{width:100%;height:100%;object-fit:contain;padding:4px}
+.logo-wrap img{display:block;width:100%;height:100%;object-fit:contain;padding:12%}
 .logo-fallback{font:700 2rem var(--head);color:var(--gold-deep)}
 
 /* ===== Layar selamat datang ===== */
