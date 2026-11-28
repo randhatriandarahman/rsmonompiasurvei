@@ -204,6 +204,8 @@ h1, h2, h3 { color: var(--navy); margin: 0 0 .5rem; }
 
 /* Parallax pada section kuesioner */
 .parallax-bg {
+  position: relative;
+  overflow: hidden;
   max-width: none;
   background:
     radial-gradient(circle at 85% 15%, rgba(212, 175, 55, .18), transparent 40%),
@@ -211,9 +213,8 @@ h1, h2, h3 { color: var(--navy); margin: 0 0 .5rem; }
     linear-gradient(180deg, var(--sky-light), var(--sky));
   background-attachment: fixed;
 }
-.parallax-bg > .form-card,
-.parallax-bg > * { margin-left: auto; margin-right: auto; }
-.form-card { max-width: 760px; }
+.parallax-bg > .card { position: relative; z-index: 1; }
+.form-card { max-width: 760px; margin: 0 auto; }
 
 /* ===== QR ===== */
 .qr-grid {
@@ -305,7 +306,18 @@ details.q-item[open] summary::after { transform: rotate(45deg); }
   flex-direction: row-reverse;
   justify-content: flex-end;
 }
-.stars input { display: none; }
+.stars input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.stars input:focus-visible ~ label {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
 .stars label {
   font-size: clamp(1.8rem, 7vw, 2.3rem);
   color: #c9d6df;
@@ -393,6 +405,32 @@ td:last-child, th:last-child { width: 110px; text-align: center; }
 .footer img { width: 70px; margin-bottom: .6rem; filter: brightness(1.1); }
 .footer p { margin: .35rem 0; }
 .footer .copy { opacity: .6; font-size: .8rem; margin-top: 1rem; }
+
+/* ===== PROGRESS ===== */
+.progress { margin: 0 0 1.4rem; }
+.progress-track {
+  height: 8px;
+  background: var(--sky-light);
+  border: 1px solid var(--sky);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--sky-deep), var(--gold));
+  transition: width .4s ease;
+}
+.progress-text { font-size: .85rem; text-align: center; margin: .4rem 0 0; opacity: .8; }
+
+/* ===== PARALLAX & ANIMASI TAMBAHAN ===== */
+.plx-3 {
+  width: 300px; height: 300px;
+  top: 10%; right: 5%;
+  background: radial-gradient(circle, var(--sky-deep), transparent 70%);
+  opacity: .35;
+}
+.parallax-bg .h-icon { color: rgba(124, 196, 232, .5); }
 
 /* ===== RESPONSIVE ===== */
 @media (max-width: 720px) {
