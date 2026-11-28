@@ -1,19 +1,7 @@
-/* =========================================
-   DATA LAYANAN
-   ========================================= */
-const SERVICES = [
-  { id: "igd",         nama: "Instalasi Gawat Darurat (IGD)" },
-  { id: "rajal",       nama: "Rawat Jalan" },
-  { id: "ranap",       nama: "Rawat Inap" },
-  { id: "pendaftaran", nama: "Pendaftaran & Administrasi" },
-  { id: "laboratorium",nama: "Laboratorium" },
-  { id: "farmasi",     nama: "Farmasi" },
-  { id: "radiologi",   nama: "Radiologi" }
-];
+/* =========================================================
+   SURVEI KEPUASAN PASIEN - RS MONOMPIA KOTAMOBAGU
+   ========================================================= */
 
-/* =========================================
-   15 PERTANYAAN (rating 1-5)
-   ========================================= */
 const QUESTIONS = [
   "Apakah petugas memberikan pelayanan dengan ramah dan sopan?",
   "Apakah petugas memberikan informasi dengan jelas?",
@@ -32,245 +20,294 @@ const QUESTIONS = [
   "Apakah Anda bersedia merekomendasikan rumah sakit ini kepada keluarga/kerabat?"
 ];
 
-/* =========================================
-   KONFIGURASI GOOGLE FORM (tanpa Apps Script)
-   Cara: buat Google Form, lalu klik titik tiga > "Dapatkan link yang sudah diisi".
-   Isi semua jawaban dummy, salin link, dan ambil nilai "entry.xxxx" tiap pertanyaan.
-   Ganti URL dan ID entry di bawah ini.
-   ========================================= */
-const CONFIG = {
-  formUrl: "https://docs.google.com/forms/d/e/GANTI_ID_FORM/formResponse",
+const STORAGE_KEY = "survei_monompia_v1";
+
+/*
+  OPSIONAL: kirim data ke Google Sheets tanpa Apps Script.
+  1. Buat Google Form, tambahkan pertanyaan q1..q15 (jawaban angka) dan saran (paragraf).
+  2. Buka Form > Kirim > ikon <> untuk mendapatkan link prefill,
+     lalu isi action dengan URL ".../formResponse" dan entries dengan ID "entry.xxxx".
+  3. Hubungkan Form ke Google Sheets (tab Respons > Buat spreadsheet).
+  Kosongkan action jika belum ingin mengirim ke Google Sheets.
+*/
+const GOOGLE_FORM = {
+  action: "",
   entries: {
-    layanan: "entry.LAYANAN",
-    q: [
-      "entry.Q1", "entry.Q2", "entry.Q3", "entry.Q4", "entry.Q5",
-      "entry.Q6", "entry.Q7", "entry.Q8", "entry.Q9", "entry.Q10",
-      "entry.Q11", "entry.Q12", "entry.Q13", "entry.Q14", "entry.Q15"
-    ],
-    saran: "entry.SARAN"
+    // q1: "entry.111111111",
+    // q2: "entry.222222222",
+    // ...
+    // saran: "entry.999999999"
   }
 };
 
-const isFormConfigured = !CONFIG.formUrl.includes("GANTI_ID_FORM");
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+const pageUrl = location.href.split("?")[0].split("#")[0];
+const mode = new URLSearchParams(location.search).get("mode");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* =========================================
-   HELPER
-   ========================================= */
-const $ = (selector) => document.querySelector(selector);
+/* ---------- INIT ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  buildQuestions();
+  buildHealthBg();
+  setupParallax();
+  setupQR();
+  setupMode();
+  bindForm();
+  bindReportButtons();
+  renderReport();
+});
 
-/* =========================================
-   ISI DROPDOWN LAYANAN
-   ========================================= */
-function buildServiceSelect() {
-  const select = $("#layanan");
-  select.innerHTML =
-    '<option value="">-- Pilih layanan --</option>' +
-    SERVICES.map(s => `<option value="${s.id}">${s.nama}</option>`).join("");
+/* ---------- PERTANYAAN (ACCORDION) ---------- */
+function buildStars(n) {
+  // Urutan 5 -> 1 dengan row-reverse di CSS agar tampil 1 -> 5 dari kiri
+  return [5, 4, 3, 2, 1].map(v => `
+    <input type="radio" id="q${n}-${v}" name="q${n}" value="${v}">
+    <label for="q${n}-${v}" title="${v} bintang" aria-label="${v} bintang">★</label>`).join("");
+}
 
-  // Jika datang dari QR (?layanan=igd), layanan otomatis terpilih
-  const preset = new URLSearchParams(window.location.search).get("layanan");
-  if (preset && SERVICES.some(s => s.id === preset)) {
-    select.value = preset;
+function buildQuestions() {
+  const box = $("#questions");
+  let html = "";
+
+  QUESTIONS.forEach((text, i) => {
+    const n = i + 1;
+    html += `
+      <details class="q-item">
+        <summary><span class="num">${n}</span><span>${text}</span></summary>
+        <div class="q-body">
+          <div class="stars">${buildStars(n)}</div>
+          <small>1 = sangat tidak puas &middot; 5 = sangat puas</small>
+        </div>
+      </details>`;
+  });
+
+  // Pertanyaan 16: saran dan masukan (textbox)
+  html += `
+    <details class="q-item">
+      <summary><span class="num">16</span><span>Saran dan masukan</span></summary>
+      <div class="q-body">
+        <textarea id="saran" rows="4" placeholder="Tuliskan saran Anda di sini..."></textarea>
+      </div>
+    </details>`;
+
+  box.innerHTML = html;
+}
+
+/* ---------- ANIMASI IKON KESEHATAN ---------- */
+function buildHealthBg() {
+  if (reduceMotion) return;
+  const bg = $("#healthBg");
+  const icons = ["✚", "♥", "⚕", "✙", "♡", "✚"];
+  for (let i = 0; i < 24; i++) {
+    const span = document.createElement("span");
+    span.className = "h-icon";
+    span.textContent = icons[i % icons.length];
+    span.style.left = Math.random() * 100 + "%";
+    span.style.fontSize = (14 + Math.random() * 26) + "px";
+    span.style.animationDuration = (10 + Math.random() * 10) + "s";
+    span.style.animationDelay = -(Math.random() * 15) + "s";
+    bg.appendChild(span);
   }
 }
 
-/* =========================================
-   ISI 15 PERTANYAAN BINTANG
-   ========================================= */
-function buildQuestions() {
-  $("#questions").innerHTML = QUESTIONS.map((q, i) => {
-    const n = i + 1;
-    const stars = [1, 2, 3, 4, 5].map(v => `
-      <input type="radio" id="q${n}_${v}" name="q${n}" value="${v}">
-      <label for="q${n}_${v}" aria-label="${v} bintang">★<small>${v}</small></label>
-    `).join("");
-
-    return `
-      <fieldset class="q" data-q="${n}">
-        <legend>${n}. ${q}</legend>
-        <div class="stars">${stars}</div>
-      </fieldset>`;
-  }).join("");
-
-  // Warnai bintang sampai nilai yang dipilih
-  $("#questions").addEventListener("change", (e) => {
-    if (e.target.type !== "radio") return;
-    const fieldset = e.target.closest("fieldset");
-    const value = Number(e.target.value);
-    fieldset.querySelectorAll("label").forEach((label, idx) => {
-      label.classList.toggle("on", idx < value);
-    });
-    fieldset.classList.remove("invalid");
-  });
-}
-
-/* =========================================
-   QR CODE PER LAYANAN
-   ========================================= */
-function buildServiceCards() {
-  const grid = $("#serviceGrid");
-  const baseUrl = window.location.href.split("?")[0].split("#")[0];
-
-  grid.innerHTML = SERVICES.map(s => `
-    <div class="service-card">
-      <h3>${s.nama}</h3>
-      <div class="qr-box" id="qr-${s.id}"></div>
-      <a class="dl" href="#survei" data-layanan="${s.id}">Isi survei layanan ini</a>
-    </div>
-  `).join("");
-
-  SERVICES.forEach(s => {
-    const container = document.getElementById("qr-" + s.id);
-    const url = `${baseUrl}?layanan=${s.id}`;
-
-    if (typeof QRCode === "undefined") {
-      container.textContent = url; // fallback jika library QR gagal dimuat
-      return;
-    }
-
-    new QRCode(container, {
-      text: url,
-      width: 150,
-      height: 150,
-      colorDark: "#1f3a4d",
-      colorLight: "#ffffff",
-      correctLevel: QRCode.CorrectLevel.M
-    });
-  });
-
-  // Klik "Isi survei layanan ini" otomatis memilih layanan di form
-  grid.addEventListener("click", (e) => {
-    const link = e.target.closest("[data-layanan]");
-    if (link) {
-      $("#layanan").value = link.dataset.layanan;
-    }
-  });
-}
-
-/* =========================================
-   PARALLAX (ringan, aman di mobile)
-   ========================================= */
-function initParallax() {
-  const layers = document.querySelectorAll("[data-speed]");
-  if (!layers.length) return;
-
+/* ---------- PARALLAX ---------- */
+function setupParallax() {
+  if (reduceMotion) return;
+  const layers = $$("[data-speed]");
   let ticking = false;
-  const update = () => {
-    const y = window.scrollY;
-    layers.forEach(layer => {
-      const speed = parseFloat(layer.dataset.speed);
-      layer.style.transform = `translate3d(0, ${y * speed}px, 0)`;
-    });
-    ticking = false;
-  };
 
   window.addEventListener("scroll", () => {
-    if (!ticking) {
-      window.requestAnimationFrame(update);
-      ticking = true;
-    }
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const y = window.scrollY;
+      layers.forEach(el => {
+        const speed = parseFloat(el.dataset.speed);
+        el.style.transform = `translate3d(0, ${y * speed}px, 0)`;
+      });
+      ticking = false;
+    });
   }, { passive: true });
-
-  update();
 }
 
-/* =========================================
-   VALIDASI & KIRIM FORM
-   ========================================= */
-function validateForm() {
-  const layanan = $("#layanan").value;
-  if (!layanan) {
-    return { ok: false, message: "Silakan pilih layanan terlebih dahulu.", focus: $("#layanan") };
-  }
-
-  let firstMissing = null;
-  for (let n = 1; n <= 15; n++) {
-    const fieldset = document.querySelector(`fieldset[data-q="${n}"]`);
-    if (!fieldset.querySelector("input:checked")) {
-      fieldset.classList.add("invalid");
-      if (!firstMissing) firstMissing = fieldset;
-    }
-  }
-
-  if (firstMissing) {
-    return { ok: false, message: "Mohon isi semua penilaian bintang (pertanyaan 1-15).", focus: firstMissing };
-  }
-
-  return { ok: true };
+/* ---------- QR CODE ---------- */
+function qrSrc(target) {
+  return "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&color=1e3a5f&bgcolor=ffffff&data=" +
+    encodeURIComponent(target);
 }
 
-function buildPayload() {
-  const data = new URLSearchParams();
-  data.append(CONFIG.entries.layanan, $("#layanan").value);
-
-  for (let n = 1; n <= 15; n++) {
-    const checked = document.querySelector(`input[name="q${n}"]:checked`);
-    data.append(CONFIG.entries.q[n - 1], checked.value);
-  }
-
-  data.append(CONFIG.entries.saran, $("#saran").value.trim());
-  return data;
+function setupQR() {
+  $("#qrOnline").src = qrSrc(pageUrl + "?mode=online#survei");
+  $("#qrLangsung").src = qrSrc(pageUrl + "?mode=langsung#survei");
 }
 
-function initForm() {
+/* ---------- MODE (online / langsung) ---------- */
+function setupMode() {
+  const badge = $("#modeBadge");
+  if (mode === "langsung") {
+    badge.textContent = "Mode: Isi Langsung di Rumah Sakit";
+  } else if (mode === "online") {
+    badge.textContent = "Mode: Isi Online";
+  }
+}
+
+/* ---------- PENYIMPANAN ---------- */
+function getRecords() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveRecord(record) {
+  const records = getRecords();
+  records.push(record);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  } catch (e) {
+    console.warn("Penyimpanan lokal tidak tersedia", e);
+  }
+}
+
+function sendToGoogle(record) {
+  if (!GOOGLE_FORM.action) return;
+  const body = new URLSearchParams();
+  Object.keys(GOOGLE_FORM.entries).forEach(key => {
+    body.append(GOOGLE_FORM.entries[key], record[key] ?? "");
+  });
+  fetch(GOOGLE_FORM.action, { method: "POST", mode: "no-cors", body }).catch(() => {});
+}
+
+/* ---------- FORM SUBMIT ---------- */
+function bindForm() {
   const form = $("#surveyForm");
-  const msg = $("#formMsg");
-  const btn = form.querySelector("button[type='submit']");
 
-  form.addEventListener("submit", async (e) => {
+  form.addEventListener("submit", (e) => {
     e.preventDefault();
+    const msg = $("#formMsg");
     msg.textContent = "";
 
-    const check = validateForm();
-    if (!check.ok) {
-      msg.textContent = check.message;
-      check.focus.scrollIntoView({ behavior: "smooth", block: "center" });
-      if (check.focus.focus) check.focus.focus();
+    const record = {
+      waktu: new Date().toLocaleString("id-ID"),
+      mode: mode || "umum"
+    };
+
+    const missing = [];
+    for (let n = 1; n <= QUESTIONS.length; n++) {
+      const checked = form.querySelector(`input[name="q${n}"]:checked`);
+      if (checked) {
+        record["q" + n] = Number(checked.value);
+      } else {
+        missing.push(n);
+      }
+    }
+
+    if (missing.length) {
+      msg.textContent = "Mohon isi pertanyaan nomor: " + missing.join(", ");
+      const item = $$(".q-item")[missing[0] - 1];
+      item.open = true;
+      item.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
 
-    const payload = buildPayload();
-    btn.disabled = true;
-    btn.textContent = "Mengirim...";
+    record.saran = $("#saran").value.trim();
 
-    try {
-      if (isFormConfigured) {
-        // mode no-cors: Google Form menerima data meski respons tidak bisa dibaca browser
-        await fetch(CONFIG.formUrl, { method: "POST", mode: "no-cors", body: payload });
-      } else {
-        console.warn("Google Form belum dikonfigurasi. Data yang akan dikirim:", Object.fromEntries(payload));
-      }
+    saveRecord(record);
+    sendToGoogle(record);
 
-      form.classList.add("hidden");
-      $("#thanks").classList.remove("hidden");
-      $("#thanks").scrollIntoView({ behavior: "smooth", block: "center" });
-    } catch (err) {
-      msg.textContent = "Gagal mengirim. Periksa koneksi internet Anda lalu coba lagi.";
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Kirim Survei";
-    }
-  });
-
-  $("#resetBtn").addEventListener("click", () => {
     form.reset();
-    form.querySelectorAll("label.on").forEach(l => l.classList.remove("on"));
-    form.querySelectorAll("fieldset.invalid").forEach(f => f.classList.remove("invalid"));
-    msg.textContent = "";
-    $("#thanks").classList.add("hidden");
-    form.classList.remove("hidden");
-    $("#survei").scrollIntoView({ behavior: "smooth" });
+    $$(".q-item").forEach(d => d.open = false);
+    form.classList.add("hidden");
+    $("#thanks").classList.remove("hidden");
+    $("#thanks").scrollIntoView({ behavior: "smooth", block: "center" });
+    renderReport();
+
+    // Untuk perangkat di lokasi: form kembali otomatis untuk responden berikutnya
+    setTimeout(() => {
+      $("#thanks").classList.add("hidden");
+      form.classList.remove("hidden");
+      $("#qr").scrollIntoView({ behavior: "smooth" });
+    }, 6000);
   });
 }
 
-/* =========================================
-   INISIALISASI
-   ========================================= */
-document.addEventListener("DOMContentLoaded", () => {
-  $("#year").textContent = new Date().getFullYear();
-  buildServiceSelect();
-  buildQuestions();
-  buildServiceCards();
-  initForm();
-  initParallax();
-});
+/* ---------- LAPORAN ---------- */
+function averageFor(records, key) {
+  const values = records.map(r => r[key]).filter(v => typeof v === "number");
+  if (!values.length) return null;
+  return values.reduce((a, b) => a + b, 0) / values.length;
+}
+
+function renderReport() {
+  const records = getRecords();
+  const tbody = $("#reportBody");
+  $("#totalResp").textContent = records.length;
+
+  let rows = "";
+  const averages = [];
+
+  QUESTIONS.forEach((text, i) => {
+    const avg = averageFor(records, "q" + (i + 1));
+    if (avg !== null) averages.push(avg);
+    rows += `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${text}</td>
+        <td>${avg === null ? "-" : avg.toFixed(2)}</td>
+      </tr>`;
+  });
+
+  tbody.innerHTML = rows;
+
+  const overall = averages.length
+    ? (averages.reduce((a, b) => a + b, 0) / averages.length).toFixed(2)
+    : "-";
+  $("#avgAll").textContent = overall;
+}
+
+function bindReportButtons() {
+  $("#btnCsv").addEventListener("click", downloadCsv);
+  $("#btnClear").addEventListener("click", () => {
+    if (confirm("Hapus semua data survei yang tersimpan di perangkat ini?")) {
+      localStorage.removeItem(STORAGE_KEY);
+      renderReport();
+    }
+  });
+}
+
+function csvEscape(value) {
+  const s = value === undefined || value === null ? "" : String(value);
+  return `"${s.replace(/"/g, '""')}"`;
+}
+
+function downloadCsv() {
+  const records = getRecords();
+  if (!records.length) {
+    alert("Belum ada data survei untuk diunduh.");
+    return;
+  }
+
+  const header = ["waktu", "mode"];
+  for (let n = 1; n <= QUESTIONS.length; n++) header.push("q" + n);
+  header.push("saran");
+
+  const lines = [header.map(csvEscape).join(",")];
+  records.forEach(r => {
+    const row = [r.waktu, r.mode];
+    for (let n = 1; n <= QUESTIONS.length; n++) row.push(r["q" + n]);
+    row.push(r.saran);
+    lines.push(row.map(csvEscape).join(","));
+  });
+
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "laporan-survei-rs-monompia.csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
