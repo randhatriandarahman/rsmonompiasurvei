@@ -57,20 +57,44 @@ $('#enterBtn').addEventListener('click', () => {
   if (MODE) setTimeout(() => $('#survei').scrollIntoView({ behavior: 'smooth' }), 300);
 });
 
-/* ---------- Latar animasi kesehatan ---------- */
+/* ---------- Latar animasi kesehatan / rumah sakit ---------- */
 (function healthBackground() {
-  const icons = [
-    '<svg width="S" height="S" viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>',
-    '<svg width="S" height="S" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.800-8 11-8 11z"/></svg>',
-    '<svg width="S" height="S" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s6 7 6 12a6 6 0 0 1-12 0c0-5 6-12 6-12z"/></svg>',
-    '<svg width="S" height="S" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2-6 4 12 2-6h7"/></svg>'
-  ];
   const box = $('#bgHealth');
-  for (let i = 0; i < 18; i++) {
+  const icons = [
+    '<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>',
+    '<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>',
+    '<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s6 7 6 12a6 6 0 0 1-12 0c0-5 6-12 6-12z"/></svg>',
+    '<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2-6 4 12 2-6h7"/></svg>',
+    '<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="8" width="20" height="8" rx="4" transform="rotate(-40 12 12)"/><path d="M9.4 8.9l5.2 6.2"/></svg>',
+    '<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg>'
+  ];
+  const tones = ['', 'green', 'gold', 'green'];
+
+  // Gumpalan cahaya lembut (hijau, emas, biru)
+  [['g', '-8%', '55%', 420], ['y', '70%', '6%', 320], ['b', '30%', '28%', 380], ['g', '78%', '62%', 300]].forEach(([c, l, t, w]) => {
+    const b = document.createElement('span');
+    b.className = 'blob ' + c;
+    b.style.cssText = `left:${l};top:${t};width:${w}px;height:${w}px;animation-delay:${-Math.random() * 10}s`;
+    box.appendChild(b);
+  });
+
+  // Salib medis besar yang berdenyut pelan
+  box.insertAdjacentHTML('beforeend', '<svg class="bigcross" width="260" height="260" viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>');
+
+  // Garis detak jantung (EKG) yang bergulir
+  const tile = x => `M${x} 35 H${x + 120} L${x + 140} 35 L${x + 155} 10 L${x + 175} 60 L${x + 192} 22 L${x + 205} 35 H${x + 400}`;
+  const d = [0, 400, 800, 1200].map(tile).join(' ');
+  [['16%', '#2fa77a', 16], ['50%', '#c9a227', 22], ['80%', '#7cc7ee', 18]].forEach(([top, col, dur], i) => {
+    box.insertAdjacentHTML('beforeend',
+      `<svg class="ecg-line" style="top:${top};animation-duration:${dur}s;animation-delay:${-i * 6}s" viewBox="0 0 1600 70" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="${col}"/></svg>`);
+  });
+
+  // Ikon kesehatan yang melayang naik
+  for (let i = 0; i < 22; i++) {
     const el = document.createElement('span');
-    const size = 18 + Math.random() * 26;
-    el.className = 'hi' + (i % 4 === 0 ? ' gold' : '');
-    el.innerHTML = icons[i % icons.length].replace(/S/g, Math.round(size));
+    const size = 18 + Math.random() * 28;
+    el.className = 'hi ' + tones[i % tones.length];
+    el.innerHTML = icons[i % icons.length].split('{s}').join(Math.round(size));
     el.style.left = Math.random() * 100 + '%';
     el.style.animationDuration = 14 + Math.random() * 16 + 's';
     el.style.animationDelay = -Math.random() * 30 + 's';
