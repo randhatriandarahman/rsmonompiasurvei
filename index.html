@@ -1,261 +1,203 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Survei & Pelaporan Pelayanan — RS Monompia Kotamobagu</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Survei &amp; Pelaporan Pelayanan | RS Monompia Kotamobagu</title>
+<meta name="theme-color" content="#bfe6fb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <!-- Layar Selamat Datang (Welcome Overlay) -->
-  <section id="welcome-screen" class="welcome-screen" aria-label="Selamat Datang">
-    <div class="welcome-bg-orb orb-1"></div>
-    <div class="welcome-bg-orb orb-2"></div>
-    <div class="welcome-card">
-      <div class="logo-badge welcome-logo" aria-hidden="true">
-        <svg viewBox="0 0 64 64" class="hospital-logo">
-          <circle cx="32" cy="32" r="29" class="logo-ring" />
-          <path d="M32 14V50M14 32H50" class="logo-cross" stroke-linecap="round" />
-          <path d="M21 35H27L30 25L34 40L37 31H43" class="logo-pulse" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-        </svg>
-      </div>
-      <p class="welcome-kicker">Pemerintah Kota Kotamobagu</p>
-      <h1 class="welcome-title">RSUD Monompia Kotamobagu</h1>
-      <p class="welcome-subtitle">
-        Portal Survei Kepuasan, Kuesioner &amp; Pelaporan Pelayanan Pasien. Suara Anda membantu kami menghadirkan layanan kesehatan yang lebih cepat, ramah, dan bermutu.
-      </p>
-      <button type="button" id="enter-site-btn" class="btn-gold welcome-cta">
-        Masuk ke Portal Survei
-        <span aria-hidden="true">→</span>
-      </button>
+<body class="locked">
+
+<!-- ===== LAYAR SELAMAT DATANG ===== -->
+<div id="splash" role="dialog" aria-label="Selamat datang">
+  <div class="splash-rings"><span></span><span></span><span></span></div>
+  <div class="splash-card">
+    <div class="logo-wrap big">
+      <img src="logo-monompia.png" alt="Logo RS Monompia" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+      <span class="logo-fallback" style="display:none">+</span>
     </div>
-  </section>
-
-  <!-- Canvas Animasi Kesehatan Latar Belakang -->
-  <canvas id="health-canvas" class="health-canvas" aria-hidden="true"></canvas>
-
-  <!-- Konten Utama Website -->
-  <div id="main-app" class="main-app">
-    <!-- Navigasi Atas -->
-    <header class="topbar">
-      <div class="container topbar-inner">
-        <a href="#top" class="brand">
-          <span class="logo-badge small-logo" aria-hidden="true">
-            <svg viewBox="0 0 64 64" class="hospital-logo">
-              <circle cx="32" cy="32" r="29" class="logo-ring" />
-              <path d="M32 14V50M14 32H50" class="logo-cross" stroke-linecap="round" />
-              <path d="M21 35H27L30 25L34 40L37 31H43" class="logo-pulse" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-            </svg>
-          </span>
-          <span class="brand-text">
-            <strong>RS Monompia</strong>
-            <small>Kotamobagu</small>
-          </span>
-        </a>
-
-        <nav class="nav-links" aria-label="Navigasi Utama">
-          <a href="#tentang">Layanan</a>
-          <a href="#kuisioner">Kuisioner</a>
-          <a href="#qr-akses">QR &amp; Akses</a>
-          <button type="button" id="reopen-welcome-btn" class="btn-outline-gold">Sambutan</button>
-        </nav>
-      </div>
-    </header>
-
-    <!-- Hero Paralaks -->
-    <section id="top" class="hero-parallax">
-      <div class="parallax-layer layer-sky" data-speed="0.18"></div>
-      <div class="parallax-layer layer-waves" data-speed="0.35"></div>
-      <div class="parallax-layer layer-ecg" data-speed="0.52">
-        <svg viewBox="0 0 1200 220" preserveAspectRatio="none" class="hero-ecg-svg">
-          <path d="M0,120 L220,120 L255,120 L278,62 L305,175 L335,35 L362,155 L385,120 L650,120 L682,120 L704,74 L730,164 L758,48 L784,148 L808,120 L1200,120" fill="none" />
-        </svg>
-      </div>
-
-      <div class="container hero-content">
-        <span class="hero-pill">Pelayanan Prima • Transparan • Terpercaya</span>
-        <h2>Evaluasi &amp; Pelaporan Pelayanan Kesehatan</h2>
-        <p>
-          Isi survei kepuasan secara langsung atau pindai kode QR di ruang pelayanan RSUD Monompia Kotamobagu. Setiap butir pertanyaan terbuka saat diklik agar pengisian lebih fokus dan nyaman.
-        </p>
-        <div class="hero-actions">
-          <a href="#kuisioner" class="btn-gold">Mulai Isi Kuisioner</a>
-          <a href="#qr-akses" class="btn-soft">Akses QR Code</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Ringkasan Layanan / Paralaks Sekunder -->
-    <section id="tentang" class="info-strip">
-      <div class="container info-grid">
-        <article class="info-card">
-          <span class="info-num">01</span>
-          <h3>Mudah &amp; Terarah</h3>
-          <p>Pertanyaan dikemas dalam akordeon interaktif yang terbuka saat diklik, dilengkapi penilaian bintang 1–5 dan kolom masukan.</p>
-        </article>
-        <article class="info-card">
-          <span class="info-num">02</span>
-          <h3>Akses Multi-Perangkat</h3>
-          <p>Responsif di ponsel, tablet, maupun komputer, serta mendukung pengisian langsung atau melalui QR Code.</p>
-        </article>
-        <article class="info-card">
-          <span class="info-num">03</span>
-          <h3>Pelaporan Terstruktur</h3>
-          <p>Hasil penilaian dan saran langsung dirangkum menjadi laporan ringkas yang dapat diunduh sebagai file JSON/ringkasan.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- Bagian Kuisioner & Pelaporan -->
-    <section id="kuisioner" class="survey-section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-tag">Instrumen Survei Pasien &amp; Keluarga</span>
-          <h2>Kuisioner &amp; Pelaporan Pelayanan</h2>
-          <p>Klik setiap nomor pertanyaan untuk membuka pilihan penilaian bintang (1–5) atau kotak saran.</p>
-        </div>
-
-        <div class="progress-panel">
-          <div class="progress-meta">
-            <span id="progress-text">Terjawab: 0 dari 16 item</span>
-            <span id="progress-percent">0%</span>
-          </div>
-          <div class="progress-bar-track">
-            <div id="progress-bar-fill" class="progress-bar-fill"></div>
-          </div>
-          <div class="accordion-controls">
-            <button type="button" id="expand-all-btn" class="btn-mini">Buka Semua</button>
-            <button type="button" id="collapse-all-btn" class="btn-mini">Tutup Semua</button>
-            <button type="button" id="reset-form-btn" class="btn-mini danger">Reset Isian</button>
-          </div>
-        </div>
-
-        <form id="survey-form" class="survey-form" novalidate>
-          <!-- Identitas Opsional Pelapor -->
-          <div class="reporter-box">
-            <h3>Informasi Pelapor / Pengunjung (Opsional)</h3>
-            <div class="reporter-grid">
-              <label class="field-group">
-                <span>Nama Lengkap / Inisial</span>
-                <input type="text" id="reporter-name" placeholder="Contoh: Budi / Anonim" />
-              </label>
-              <label class="field-group">
-                <span>Unit / Poliklinik / Ruang Rawat</span>
-                <input type="text" id="reporter-unit" placeholder="Contoh: Poli Penyakit Dalam / IGD" />
-              </label>
-              <label class="field-group">
-                <span>No. HP / WhatsApp (Opsional untuk tindak lanjut)</span>
-                <input type="tel" id="reporter-phone" placeholder="Contoh: 0812xxxxxxxx" />
-              </label>
-            </div>
-          </div>
-
-          <!-- Daftar 16 Pertanyaan (Terbuka saat diklik) -->
-          <div id="questions-container" class="questions-list"></div>
-
-          <div class="submit-bar">
-            <p id="form-feedback" class="form-feedback" role="status" aria-live="polite"></p>
-            <button type="submit" class="btn-gold submit-btn">Kirim &amp; Buat Laporan Survei</button>
-          </div>
-        </form>
-
-        <!-- Hasil Laporan Setelah Dikirim -->
-        <div id="report-output" class="report-output hidden" aria-live="polite">
-          <div class="report-header">
-            <div>
-              <span class="section-tag">Rekapitulasi Pengisian</span>
-              <h3>Laporan Survei &amp; Pelayanan RS Monompia</h3>
-            </div>
-            <button type="button" id="download-report-btn" class="btn-outline-gold">Unduh Laporan (.json)</button>
-          </div>
-          <div id="report-summary" class="report-summary"></div>
-          <div id="report-details" class="report-details"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Bagian QR Code & Akses Langsung -->
-    <section id="qr-akses" class="qr-section">
-      <div class="container qr-grid">
-        <div class="qr-card">
-          <span class="section-tag">Pindai &amp; Isi</span>
-          <h3>QR Code Survei &amp; Kuisioner</h3>
-          <p>
-            Scan QR Code di bawah menggunakan kamera ponsel atau aplikasi pemindai QR untuk membuka tautan survei pelayanan RSUD Monompia Kotamobagu.
-          </p>
-          <div class="qr-url-box">
-            <label for="survey-target-url">Tautan Tujuan QR Code</label>
-            <div class="qr-url-row">
-              <input type="url" id="survey-target-url" value="https://rsudmonompia.kotamobagu.go.id/survei-pelayanan" />
-              <button type="button" id="update-qr-btn" class="btn-gold">Perbarui QR</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="qr-display-card">
-          <div id="qr-canvas-wrap" class="qr-canvas-wrap">
-            <canvas id="qr-canvas" width="220" height="220" aria-label="QR Code Survei RS Monompia"></canvas>
-          </div>
-          <p id="qr-caption" class="qr-caption">Arahkan kamera ke QR Code untuk mengisi survei</p>
-          <a href="#kuisioner" class="btn-outline-gold direct-link-btn">Atau Isi Langsung di Halaman Ini</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Footer Profesional -->
-    <footer class="site-footer">
-      <div class="container footer-grid">
-        <div class="footer-brand">
-          <div class="brand">
-            <span class="logo-badge small-logo" aria-hidden="true">
-              <svg viewBox="0 0 64 64" class="hospital-logo">
-                <circle cx="32" cy="32" r="29" class="logo-ring" />
-                <path d="M32 14V50M14 32H50" class="logo-cross" stroke-linecap="round" />
-                <path d="M21 35H27L30 25L34 40L37 31H43" class="logo-pulse" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-              </svg>
-            </span>
-            <span class="brand-text">
-              <strong>RSUD Monompia Kotamobagu</strong>
-              <small>Layanan Kesehatan Publik</small>
-            </span>
-          </div>
-          <p>
-            Komitmen kami memberikan pelayanan medis yang ramah, cepat, transparan, dan berorientasi pada keselamatan pasien.
-          </p>
-        </div>
-
-        <div class="footer-col">
-          <h4>Akses Cepat</h4>
-          <ul>
-            <li><a href="#top">Beranda</a></li>
-            <li><a href="#tentang">Keunggulan Layanan</a></li>
-            <li><a href="#kuisioner">Form Kuisioner (1–16)</a></li>
-            <li><a href="#qr-akses">QR Code Survei</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4>Informasi &amp; Pengaduan</h4>
-          <ul>
-            <li>Lokasi: Kotamobagu, Sulawesi Utara</li>
-            <li>Layanan: Survei &amp; Pelaporan Pasien</li>
-            <li>Jam Layanan: 24 Jam (Unit Pelayanan)</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        <div class="container footer-bottom-inner">
-          <span>&copy; <span id="current-year">2026</span> RSUD Monompia Kotamobagu. Seluruh hak cipta dilindungi.</span>
-          <span>Dirancang untuk akses responsif di seluruh perangkat.</span>
-        </div>
-      </div>
-    </footer>
+    <p class="splash-hi">Selamat datang di</p>
+    <h1 class="splash-title">RS Monompia Kotamobagu</h1>
+    <svg class="ecg" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 30 H110 L130 30 L145 8 L165 52 L182 18 L195 30 H400"/>
+    </svg>
+    <p class="splash-sub">Suara Anda membantu kami melayani lebih baik.</p>
+    <button id="enterBtn" class="btn gold">Masuk</button>
   </div>
+</div>
 
-  <script src="script.js"></script>
+<!-- Latar belakang animasi kesehatan -->
+<div class="bg-health" id="bgHealth" aria-hidden="true"></div>
+
+<!-- ===== NAVIGASI ===== -->
+<header class="nav" id="nav">
+  <a href="#beranda" class="brand">
+    <span class="logo-wrap small">
+      <img src="logo-monompia.png" alt="Logo RS Monompia" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+      <span class="logo-fallback" style="display:none">+</span>
+    </span>
+    <span class="brand-text">RS Monompia</span>
+  </a>
+  <button class="burger" id="burger" aria-label="Buka menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  <nav class="menu" id="menu">
+    <a href="#beranda">Beranda</a>
+    <a href="#survei">Survei</a>
+    <a href="#qr">QR Code</a>
+    <a href="#laporan">Laporan</a>
+  </nav>
+</header>
+
+<main>
+<!-- ===== BERANDA / HERO PARALAKS ===== -->
+<section id="beranda" class="hero">
+  <div class="layer sky" data-speed="0.05"></div>
+  <div class="layer sun" data-speed="0.12"></div>
+  <svg class="layer clouds" data-speed="0.2" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="#fff" opacity=".85">
+      <ellipse cx="180" cy="90" rx="110" ry="28"/><ellipse cx="240" cy="70" rx="70" ry="26"/>
+      <ellipse cx="760" cy="60" rx="130" ry="30"/><ellipse cx="840" cy="42" rx="80" ry="26"/>
+      <ellipse cx="1040" cy="130" rx="100" ry="24"/>
+    </g>
+  </svg>
+  <svg class="layer wave w1" data-speed="0.3" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 100 C240 20 480 180 720 100 S1200 20 1440 100 V200 H0Z" fill="#a8dbf5"/>
+  </svg>
+  <svg class="layer wave w2" data-speed="0.42" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 120 C300 200 540 40 800 120 S1250 190 1440 110 V200 H0Z" fill="#e8f6ff"/>
+  </svg>
+  <div class="hero-inner">
+    <h2>Pendapat Anda menentukan mutu pelayanan kami</h2>
+    <p>Isi survei kepuasan pasien RS Monompia Kotamobagu dalam waktu kurang dari tiga menit. Jawaban Anda dipakai untuk memperbaiki layanan.</p>
+    <div class="hero-actions">
+      <a href="#survei" class="btn gold">Isi survei sekarang</a>
+      <a href="#qr" class="btn ghost">Lihat QR Code</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SURVEI ===== -->
+<section id="survei" class="section">
+  <div class="wrap narrow">
+    <div class="sec-head">
+      <h2>Survei kepuasan pasien</h2>
+      <p>Ketuk setiap pertanyaan untuk membukanya, lalu pilih bintang 1 (sangat tidak puas) sampai 5 (sangat puas).</p>
+    </div>
+    <div id="modeBanner" class="mode-banner" hidden></div>
+    <div class="progress" aria-live="polite">
+      <div class="bar"><i id="progFill"></i></div>
+      <span id="progText">0 dari 15 terjawab</span>
+    </div>
+    <div id="questions" class="accordion"></div>
+    <div class="submit-row">
+      <button id="submitBtn" class="btn gold">Kirim survei</button>
+      <button id="resetBtn" class="btn ghost" type="button">Kosongkan jawaban</button>
+    </div>
+    <p id="formMsg" class="form-msg" role="alert"></p>
+  </div>
+</section>
+
+<!-- ===== QR CODE ===== -->
+<section id="qr" class="section tint">
+  <div class="wrap">
+    <div class="sec-head center">
+      <h2>Pilih cara mengisi</h2>
+      <p>Pindai kode dengan kamera ponsel, atau isi langsung di perangkat ini.</p>
+    </div>
+    <div class="qr-grid">
+      <article class="qr-card">
+        <div class="qr-box"><div id="qrOnline"></div></div>
+        <h3>Isi secara online</h3>
+        <p>Untuk keluarga atau kerabat pasien yang mengisi dari rumah.</p>
+        <a class="link" id="linkOnline" href="#">Buka tautan</a>
+      </article>
+      <article class="qr-card">
+        <div class="qr-box"><div id="qrLangsung"></div></div>
+        <h3>Isi langsung di rumah sakit</h3>
+        <p>Untuk pasien yang mengisi di lokasi lewat ponsel atau tablet petugas.</p>
+        <a class="link" id="linkLangsung" href="#">Buka tautan</a>
+      </article>
+    </div>
+    <p id="qrNote" class="qr-note"></p>
+  </div>
+</section>
+
+<!-- ===== LAPORAN ===== -->
+<section id="laporan" class="section">
+  <div class="wrap narrow">
+    <div class="sec-head">
+      <h2>Laporan hasil survei</h2>
+      <p>Halaman ini hanya untuk petugas rumah sakit.</p>
+    </div>
+    <div id="reportLock" class="lock-box">
+      <label for="pinInput">Masukkan PIN petugas</label>
+      <div class="pin-row">
+        <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
+        <button id="pinBtn" class="btn gold">Buka laporan</button>
+      </div>
+      <p id="pinMsg" class="form-msg"></p>
+    </div>
+    <div id="reportBody" hidden>
+      <div class="stats">
+        <div class="stat"><strong id="stTotal">0</strong><span>Jumlah responden</span></div>
+        <div class="stat"><strong id="stAvg">0,00</strong><span>Rata-rata dari 5</span></div>
+        <div class="stat"><strong id="stRec">0%</strong><span>Bersedia merekomendasikan (bintang 4–5)</span></div>
+      </div>
+      <h3 class="sub">Rata-rata per pertanyaan</h3>
+      <div id="avgList" class="avg-list"></div>
+      <h3 class="sub">Saran dan masukan</h3>
+      <ul id="sarList" class="sar-list"></ul>
+      <div class="submit-row">
+        <button id="csvBtn" class="btn gold">Unduh CSV</button>
+        <button id="clearBtn" class="btn ghost">Hapus data di perangkat ini</button>
+      </div>
+      <p class="hint">Data di tampilan ini hanya berasal dari perangkat yang sedang dipakai. Rekap semua responden ada di Google Sheets.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="wrap foot-grid">
+    <div>
+      <div class="brand light">
+        <span class="logo-wrap small">
+          <img src="logo-monompia.png" alt="Logo RS Monompia" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+          <span class="logo-fallback" style="display:none">+</span>
+        </span>
+        <span class="brand-text">RS Monompia</span>
+      </div>
+      <p>Rumah Sakit Monompia Kotamobagu, Sulawesi Utara.</p>
+    </div>
+    <div>
+      <h4>Menu</h4>
+      <a href="#survei">Survei</a><a href="#qr">QR Code</a><a href="#laporan">Laporan</a>
+    </div>
+    <div>
+      <h4>Kontak</h4>
+      <p>Alamat: Kotamobagu, Sulawesi Utara</p>
+      <p>Telepon: (isi nomor RS)</p>
+      <p>Email: (isi email RS)</p>
+    </div>
+  </div>
+  <div class="copy">© <span id="year"></span> RS Monompia Kotamobagu. Seluruh hak cipta dilindungi.</div>
+</footer>
+
+<!-- Modal terima kasih -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="check">✓</div>
+    <h3>Terima kasih</h3>
+    <p id="modalText">Survei Anda sudah terkirim.</p>
+    <button id="modalClose" class="btn gold">Tutup</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
