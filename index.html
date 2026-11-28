@@ -63,12 +63,18 @@
 
   <!-- KUESIONER -->
   <section class="section parallax-bg" id="survei">
+    <div class="plx plx-3" data-speed="0.2" aria-hidden="true"></div>
+    <div class="health-bg" aria-hidden="true"></div>
     <div class="card form-card">
       <h2 class="title">Kuesioner Kepuasan</h2>
       <p class="lead">Beri penilaian dari 1 (sangat tidak puas) sampai 5 (sangat puas). Klik pertanyaan untuk membukanya.</p>
       <div class="center"><span id="modeBadge" class="badge"></span></div>
 
       <form id="surveyForm" novalidate>
+        <div class="progress">
+          <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+          <p class="progress-text" id="progressText"></p>
+        </div>
         <div id="questions"></div>
         <p id="formMsg" class="msg" role="alert"></p>
         <button type="submit" class="btn btn-gold btn-block">Kirim Survei</button>
