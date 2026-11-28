@@ -54,6 +54,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupQR();
   setupMode();
   bindForm();
+  setupProgress();
   bindReportButtons();
   renderReport();
 });
@@ -97,8 +98,11 @@ function buildQuestions() {
 /* ---------- ANIMASI IKON KESEHATAN ---------- */
 function buildHealthBg() {
   if (reduceMotion) return;
-  const bg = $("#healthBg");
   const icons = ["✚", "♥", "⚕", "✙", "♡", "✚"];
+  $$(".health-bg").forEach(bg => fillHealthBg(bg, icons));
+}
+
+function fillHealthBg(bg, icons) {
   for (let i = 0; i < 24; i++) {
     const span = document.createElement("span");
     span.className = "h-icon";
@@ -218,6 +222,7 @@ function bindForm() {
     sendToGoogle(record);
 
     form.reset();
+    form.dispatchEvent(new Event("change"));
     $$(".q-item").forEach(d => d.open = false);
     form.classList.add("hidden");
     $("#thanks").classList.remove("hidden");
@@ -228,9 +233,24 @@ function bindForm() {
     setTimeout(() => {
       $("#thanks").classList.add("hidden");
       form.classList.remove("hidden");
-      $("#qr").scrollIntoView({ behavior: "smooth" });
+      $("#survei").scrollIntoView({ behavior: "smooth" });
     }, 6000);
   });
+}
+
+/* ---------- PROGRESS ---------- */
+function setupProgress() {
+  const form = $("#surveyForm");
+  const update = () => {
+    let done = 0;
+    for (let n = 1; n <= QUESTIONS.length; n++) {
+      if (form.querySelector(`input[name="q${n}"]:checked`)) done++;
+    }
+    $("#progressBar").style.width = Math.round((done / QUESTIONS.length) * 100) + "%";
+    $("#progressText").textContent = `${done} dari ${QUESTIONS.length} pertanyaan terjawab`;
+  };
+  form.addEventListener("change", update);
+  update();
 }
 
 /* ---------- LAPORAN ---------- */
